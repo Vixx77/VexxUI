@@ -1,4 +1,3 @@
-
 local genv = (getgenv and getgenv()) or _G
 if genv.VexxUI and genv.VexxUI.Unload then pcall(function() genv.VexxUI:Unload() end) end
 
@@ -9,8 +8,8 @@ local Players, TweenService, UserInputService, RunService, HttpService, CoreGui,
 	Service("HttpService"), Service("CoreGui"), Service("Lighting"), Service("Stats")
 
 local Vexx = {
-	Version = "2.2.0", Flags = {}, Options = {}, Commands = {}, Connections = {},
-	Theme = {}, ThemeName = "Graphite", Window = nil, Binding = false,
+	Version = "4.1.0", Flags = {}, Options = {}, Commands = {}, Connections = {},
+	Theme = {}, ThemeName = "Original", Window = nil, Binding = false,
 	BlurEnabled = false, ScaleValue = 1, Transparency = 0, FPS = 0, Ping = 0,
 	ConfigFolder = "VexxUI",
 }
@@ -18,9 +17,19 @@ genv.VexxUI = Vexx
 
 --// ================================ TEMAS ================================
 local Common = {Success = Color3.fromRGB(80, 200, 130), Warning = Color3.fromRGB(230, 180, 60), Danger = Color3.fromRGB(235, 100, 100)}
-local ThemeOrder = {"Graphite", "Obsidian", "Midnight", "Forest", "Mocha", "Light"}
+local ThemeOrder = {"Original", "Paper", "Ink", "Graphite", "Obsidian", "Midnight", "Nord", "Ocean", "Forest", "Mocha", "Dracula", "Amethyst", "Crimson", "Sakura", "Arctic", "Light"}
 local Themes = {
-	Graphite = {Background = {17, 17, 19}, Surface = {24, 24, 27}, Elevated = {33, 33, 37}, Hover = {39, 39, 44}, Stroke = {46, 46, 52}, Text = {236, 236, 240}, SubText = {140, 140, 150}, Accent = {118, 140, 232}, OnAccent = {255, 255, 255}},
+	Original = {Background = {17, 17, 21}, Surface = {25, 25, 30}, Elevated = {38, 38, 45}, Hover = {33, 33, 40}, Stroke = {50, 50, 60}, Text = {242, 242, 246}, SubText = {170, 170, 182}, Accent = {108, 120, 245}, OnAccent = {255, 255, 255}},
+	Paper = {Background = {231,227,219}, Surface = {240,238,232}, Elevated = {220,216,207}, Hover = {232,229,221}, Stroke = {86,82,76}, Text = {22,20,17}, SubText = {96,91,83}, Accent = {61,57,50}, OnAccent = {244,242,236}},
+	Ink = {Background = {24,23,21}, Surface = {33,32,29}, Elevated = {48,46,42}, Hover = {42,40,37}, Stroke = {120,114,103}, Text = {240,236,226}, SubText = {170,163,150}, Accent = {232,226,212}, OnAccent = {28,26,22}},
+	Nord = {Background = {36,41,51}, Surface = {46,52,64}, Elevated = {59,66,82}, Hover = {54,61,75}, Stroke = {76,86,106}, Text = {236,239,244}, SubText = {160,170,188}, Accent = {136,192,208}, OnAccent = {20,30,40}},
+	Ocean = {Background = {8,22,30}, Surface = {12,32,43}, Elevated = {19,46,60}, Hover = {16,40,53}, Stroke = {34,72,90}, Text = {222,242,246}, SubText = {122,165,178}, Accent = {45,190,200}, OnAccent = {4,28,32}},
+	Dracula = {Background = {33,34,44}, Surface = {40,42,54}, Elevated = {56,58,74}, Hover = {50,52,67}, Stroke = {78,81,104}, Text = {248,248,242}, SubText = {158,166,200}, Accent = {189,147,249}, OnAccent = {28,20,44}},
+	Amethyst = {Background = {19,15,27}, Surface = {27,21,38}, Elevated = {39,31,55}, Hover = {34,27,48}, Stroke = {62,50,86}, Text = {238,232,250}, SubText = {158,145,184}, Accent = {160,116,240}, OnAccent = {255,255,255}},
+	Crimson = {Background = {21,13,15}, Surface = {30,19,22}, Elevated = {44,28,32}, Hover = {38,24,28}, Stroke = {72,45,51}, Text = {246,232,234}, SubText = {172,140,145}, Accent = {224,72,92}, OnAccent = {255,255,255}},
+	Sakura = {Background = {250,238,241}, Surface = {255,248,250}, Elevated = {244,224,230}, Hover = {250,236,240}, Stroke = {214,164,180}, Text = {60,30,40}, SubText = {140,96,108}, Accent = {204,82,122}, OnAccent = {255,255,255}},
+	Arctic = {Background = {232,240,247}, Surface = {248,251,254}, Elevated = {220,232,242}, Hover = {238,245,251}, Stroke = {158,184,208}, Text = {16,34,52}, SubText = {86,110,134}, Accent = {24,118,190}, OnAccent = {255,255,255}},
+	Graphite = {Background = {19, 20, 23}, Surface = {25, 26, 30}, Elevated = {33, 35, 40}, Hover = {31, 33, 38}, Stroke = {43, 45, 52}, Text = {232, 233, 237}, SubText = {142, 146, 157}, Accent = {91, 124, 214}, OnAccent = {255, 255, 255}},
 	Obsidian = {Background = {0, 0, 0}, Surface = {10, 10, 10}, Elevated = {22, 22, 22}, Hover = {29, 29, 29}, Stroke = {38, 38, 38}, Text = {235, 235, 235}, SubText = {128, 128, 128}, Accent = {225, 225, 230}, OnAccent = {10, 10, 10}},
 	Midnight = {Background = {13, 17, 23}, Surface = {18, 24, 33}, Elevated = {26, 34, 46}, Hover = {31, 41, 55}, Stroke = {38, 49, 66}, Text = {230, 237, 245}, SubText = {128, 142, 160}, Accent = {88, 166, 255}, OnAccent = {8, 16, 28}},
 	Forest = {Background = {14, 18, 16}, Surface = {20, 26, 23}, Elevated = {29, 37, 33}, Hover = {35, 45, 40}, Stroke = {44, 57, 50}, Text = {232, 240, 235}, SubText = {133, 150, 140}, Accent = {94, 190, 140}, OnAccent = {8, 24, 16}},
@@ -32,10 +41,65 @@ for _, preset in pairs(Themes) do
 	for k, v in pairs(Common) do preset[k] = v end
 end
 
-local Bound = setmetatable({}, {__mode = "k"})
+-- Piel de cada tema: {barra, estado, ejecutor, servidor, discord, perfil, borde}
+local Skins = {
+	Original = {"21,21,26", "128,98,28", "150,32,44", "30,82,54", "72,84,220", "52,52,66", 1},
+	Paper = {"224,219,208", "240,238,232", "240,238,232", "240,238,232", "240,238,232", "240,238,232", 2},
+	Ink = {"18,17,15", "33,32,29", "33,32,29", "33,32,29", "33,32,29", "33,32,29", 2},
+	Graphite = {"22,23,27", "44,56,88", "52,58,74", "34,40,56", "64,86,148", "40,44,56", 1},
+	Obsidian = {"0,0,0", "34,34,34", "52,52,52", "22,22,22", "66,66,70", "30,30,30", 1},
+	Midnight = {"10,13,19", "22,72,120", "62,48,128", "18,56,92", "40,92,190", "26,44,70", 1},
+	Nord = {"30,34,43", "94,129,172", "191,97,106", "76,110,100", "129,110,170", "76,86,106", 1},
+	Ocean = {"5,17,23", "8,108,120", "18,78,128", "10,82,84", "20,130,160", "16,66,82", 1},
+	Forest = {"11,15,13", "58,108,66", "120,98,44", "30,86,62", "44,126,96", "44,62,50", 1},
+	Mocha = {"16,13,12", "132,90,50", "128,62,48", "96,78,52", "150,104,70", "70,56,46", 1},
+	Dracula = {"27,28,36", "189,147,249", "255,85,120", "80,180,120", "139,110,220", "98,114,164", 1},
+	Amethyst = {"15,11,22", "112,66,190", "160,54,150", "70,54,150", "128,82,220", "66,46,104", 1},
+	Crimson = {"16,9,11", "150,42,56", "188,30,48", "108,30,42", "168,44,70", "82,34,42", 1},
+	Sakura = {"246,226,232", "248,190,206", "244,170,184", "252,214,224", "236,160,196", "250,204,218", 1},
+	Arctic = {"221,233,243", "170,212,244", "186,200,246", "196,228,240", "152,196,246", "200,220,240", 1},
+	Light = {"236,238,242", "206,220,252", "250,208,208", "208,238,220", "196,202,250", "226,230,238", 1},
+}
+for name, k in pairs(Skins) do
+	local preset = Themes[name]
+	for i, key in ipairs({"Rail", "TintStatus", "TintExec", "TintServer", "TintDiscord", "TintProfile"}) do
+		local r, g, b = string.match(k[i], "(%d+),(%d+),(%d+)")
+		preset[key] = Color3.fromRGB(tonumber(r), tonumber(g), tonumber(b))
+	end
+	preset.Outline = k[7]
+end
+
+-- Tabla fuerte: con claves débiles el GC borraba enlaces y esas zonas no cambiaban de tema
+local function Lum(c)
+	local function f(v) return v <= .03928 and v / 12.92 or ((v + .055) / 1.055) ^ 2.4 end
+	return .2126 * f(c.R) + .7152 * f(c.G) + .0722 * f(c.B)
+end
+local function Contrast(a, b)
+	local x, y = Lum(a), Lum(b)
+	return (math.max(x, y) + .05) / (math.min(x, y) + .05)
+end
+local function Ensure(c, against, toward, min)
+	for _ = 1, 20 do
+		if Contrast(c, against) >= min then break end
+		c = c:Lerp(toward, .1)
+	end
+	return c
+end
+for _, t in pairs(Themes) do
+	for _, k in ipairs({"TintStatus", "TintExec", "TintServer", "TintDiscord", "TintProfile"}) do
+		t[k] = Ensure(t[k], t.Text, t.Surface, 6.5)
+	end
+	for _, k in ipairs({"Surface", "Elevated", "Rail", "TintStatus", "TintExec", "TintServer", "TintDiscord", "TintProfile"}) do
+		t.SubText = Ensure(t.SubText, t[k], t.Text, 4.5)
+	end
+	t.Stroke = Ensure(t.Stroke, t.Surface, t.Text, 1.7)
+end
+
+local Bound = {}
 local ThemeFns, StatFns, ClockFns = {}, {}, {}
 
 function Vexx:Bind(inst, map)
+	if not Bound[inst] then inst.Destroying:Connect(function() Bound[inst] = nil end) end
 	Bound[inst] = map
 	for prop, key in pairs(map) do inst[prop] = self.Theme[key] end
 	return inst
@@ -61,7 +125,7 @@ function Vexx:SetAccent(c)
 	self.Theme.OnAccent = lum > 0.6 and Color3.fromRGB(12, 12, 16) or Color3.new(1, 1, 1)
 	self:_refresh()
 end
-Vexx:SetTheme("Graphite")
+Vexx:SetTheme("Original")
 
 function Vexx:Connect(signal, fn)
 	local c = signal:Connect(fn)
@@ -91,12 +155,12 @@ local function Box(key, props, children)
 	Vexx:Bind(f, {BackgroundColor3 = key})
 	return f
 end
-local Font, FontMed, FontBold = Enum.Font.Gotham, Enum.Font.GothamMedium, Enum.Font.GothamBold
+local Font, FontMed, FontBold = Enum.Font.BuilderSans, Enum.Font.BuilderSansMedium, Enum.Font.BuilderSansBold
 local function Label(props, key)
 	props.BackgroundTransparency = 1
 	props.BorderSizePixel = 0
 	props.Font = props.Font or Font
-	props.TextSize = props.TextSize or 13
+	props.TextSize = props.TextSize or 14
 	props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
 	local l = New("TextLabel", props)
 	Vexx:Bind(l, {TextColor3 = key or "Text"})
@@ -116,13 +180,17 @@ local function Tween(inst, t, props, style, dir)
 	tw:Play()
 	return tw
 end
+local function MousePos()
+	local m = UserInputService:GetMouseLocation()
+	return Vexx.Gui and (m + Vexx.Gui.AbsolutePosition) or m
+end
 local function Draggable(handle, fn)
 	local dragging = false
 	local a = handle.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true; fn(UserInputService:GetMouseLocation()) end
+		if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true; fn(MousePos()) end
 	end)
 	local b = Vexx:Connect(UserInputService.InputChanged, function(i)
-		if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then fn(UserInputService:GetMouseLocation()) end
+		if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then fn(MousePos()) end
 	end)
 	local c = Vexx:Connect(UserInputService.InputEnded, function(i)
 		if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
@@ -151,9 +219,65 @@ end
 
 --// ---- Iconos vectoriales integrados (dibujados con Frames, se tiñen con el tema) ----
 local IconReg, IconDefs = {}, {}
+-- Lucide 48px (latte-soft/lucide-roblox): {hoja, x, y}. Imagen = bordes suavizados
+local Lucide = {
+	["chart"] = {16898612629, 918, 759},
+	["game"] = {16898613353, 710, 967},
+	["home"] = {16898613509, 820, 147},
+	["dot"] = {16898613044, 771, 355},
+	["user"] = {16898613869, 661, 869},
+	["users"] = {16898613869, 967, 98},
+	["sliders"] = {16898613777, 820, 355},
+	["palette"] = {16898613613, 453, 918},
+	["eye"] = {16898613353, 771, 563},
+	["target"] = {16898613869, 514, 771},
+	["shield"] = {16898613777, 869, 0},
+	["bolt"] = {16898613869, 918, 906},
+	["star"] = {16898613777, 967, 147},
+	["bell"] = {16898612819, 820, 257},
+	["info"] = {16898613509, 612, 869},
+	["alert"] = {16898612819, 918, 808},
+	["checkcircle"] = {16898612819, 869, 955},
+	["xcircle"] = {16898613044, 820, 306},
+	["check"] = {16898612819, 710, 869},
+	["close"] = {16898613869, 869, 906},
+	["plus"] = {16898613699, 257, 918},
+	["minus"] = {16898613613, 771, 196},
+	["lock"] = {16898613509, 918, 857},
+	["unlock"] = {16898613869, 771, 710},
+	["search"] = {16898613699, 918, 857},
+	["clock"] = {16898613044, 771, 661},
+	["activity"] = {16898612629, 514, 771},
+	["wifi"] = {16898613777, 918, 0},
+	["chip"] = {16898613044, 196, 869},
+	["globe"] = {16898613509, 771, 563},
+	["keyboard"] = {16898613509, 453, 820},
+	["cursor"] = {16898613613, 820, 661},
+	["folder"] = {16898613353, 404, 967},
+	["save"] = {16898613699, 918, 453},
+	["download"] = {16898613044, 820, 906},
+	["upload"] = {16898613869, 612, 869},
+	["trash"] = {16898613869, 257, 918},
+	["copy"] = {16898613044, 918, 612},
+	["terminal"] = {16898613869, 820, 257},
+	["code"] = {16898613044, 355, 869},
+	["power"] = {16898613699, 820, 147},
+	["flag"] = {16898613353, 98, 918},
+	["move"] = {16898613613, 453, 820},
+	["key"] = {16898613509, 869, 404},
+	["link"] = {16898613509, 918, 453},
+	["list"] = {16898613509, 869, 808},
+	["camera"] = {16898612819, 967, 563},
+	["chat"] = {16898613613, 355, 820},
+	["play"] = {16898613699, 918, 257},
+	["refresh"] = {16898613699, 404, 869},
+	["layout"] = {16898613509, 453, 869},
+	["chevron"] = {16898612819, 869, 808},
+	["sword"] = {16898613777, 710, 967},
+}
 local IconAlias = {settings = "sliders", brush = "palette", sparkle = "star", heart = "star", fire = "bolt", success = "checkcircle", warn = "alert", error = "xcircle", fps = "activity", ping = "wifi", signal = "wifi", memory = "chip", cpu = "chip", map = "globe", music = "bell", wrench = "sliders", mouse = "cursor", crosshair = "target", ui = "layout"}
 local function def(name, fn) IconDefs[name] = fn end
-function Vexx:AddIcon(name, fn) IconDefs[name] = fn end
+function Vexx:AddIcon(name, fn) IconDefs[name] = fn; Lucide[name] = nil end
 
 def("dot", function(b) b.circle(.5, .5, .5) end)
 def("home", function(b) b.line(.12, .5, .5, .14); b.line(.5, .14, .88, .5); b.rect(.22, .46, .56, .4, .06); b.fill(.43, .62, .14, .24, .03) end)
@@ -274,7 +398,18 @@ local function MakeIcon(parent, icon, size, props, role)
 		ApplyIcon(rec)
 		return {Instance = img, SetRole = function(_, r) rec.role = r; ApplyIcon(rec) end}
 	end
-	local build = IconDefs[IconAlias[icon] or icon]
+	local key = IconAlias[icon] or icon
+	local sprite = Lucide[key]
+	if sprite then
+		local s = math.floor(size * 1.15 + .5)
+		s += s % 2 -- tamaño par: centrado sin medios píxeles
+		local img = New("ImageLabel", {Parent = parent, BackgroundTransparency = 1, BorderSizePixel = 0, AnchorPoint = anchor, Position = pos, Size = UDim2.fromOffset(s, s), Image = "rbxassetid://" .. sprite[1], ImageRectSize = Vector2.new(48, 48), ImageRectOffset = Vector2.new(sprite[2], sprite[3]), ZIndex = z})
+		local rec = {parts = {}, role = role, img = img}
+		IconReg[img] = rec
+		ApplyIcon(rec)
+		return {Instance = img, SetRole = function(_, r) rec.role = r; ApplyIcon(rec) end}
+	end
+	local build = IconDefs[key]
 	if not build then return nil end
 	local holder = Frame({Parent = parent, AnchorPoint = anchor, Position = pos, Size = UDim2.fromOffset(size, size), ZIndex = z})
 	local rec = {parts = {}, role = role}
@@ -283,6 +418,14 @@ local function MakeIcon(parent, icon, size, props, role)
 	local function add(inst, kind) table.insert(rec.parts, {inst, kind}) end
 	function B.line(x1, y1, x2, y2)
 		local dx, dy = (x2 - x1) * size, (y2 - y1) * size
+		if x1 == x2 or y1 == y2 then
+			local t = math.floor(sw + .5)
+			local w, h = math.floor(math.abs(dx) + t + .5), math.floor(math.abs(dy) + t + .5)
+			local r = Frame({Parent = holder, Position = UDim2.fromOffset(math.floor(math.min(x1, x2) * size - t / 2 + .5), math.floor(math.min(y1, y2) * size - t / 2 + .5)), Size = UDim2.fromOffset(w, h), BackgroundTransparency = 0, ZIndex = z})
+			New("UICorner", {Parent = r, CornerRadius = UDim.new(1, 0)})
+			add(r, "fill")
+			return
+		end
 		local f = Frame({Parent = holder, AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromOffset((x1 + x2) / 2 * size, (y1 + y2) / 2 * size), Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + sw * .6, sw), Rotation = math.deg(math.atan2(dy, dx)), BackgroundTransparency = 0, ZIndex = z})
 		New("UICorner", {Parent = f, CornerRadius = UDim.new(1, 0)})
 		add(f, "fill")
@@ -327,7 +470,7 @@ end
 
 local Gui = New("ScreenGui", {
 	Name = (HttpService:GenerateGUID(false):gsub("-", "")), ResetOnSpawn = false, IgnoreGuiInset = true,
-	ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 10000,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 10000, AutoLocalize = false,
 })
 pcall(function() if syn and syn.protect_gui then syn.protect_gui(Gui) end end)
 Gui.Parent = GuiParent()
@@ -371,7 +514,7 @@ Vexx:Connect(RunService.RenderStepped, function(dt)
 		Vexx.FPS = math.floor(fpsN / fpsAcc + .5)
 		fpsAcc, fpsN, lastStat = 0, 0, os.clock()
 		pcall(function() Vexx.Ping = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue()) end)
-		WMText.Text = string.format("%s  ·  %d fps  ·  %d ms  ·  %s", Vexx.WatermarkTitle, Vexx.FPS, Vexx.Ping, os.date("%H:%M"))
+		WMText.Text = string.format("%s    %d fps    %d ms    %s", Vexx.WatermarkTitle, Vexx.FPS, Vexx.Ping, os.date("%H:%M"))
 		for _, fn in ipairs(StatFns) do pcall(fn) end
 	end
 end)
@@ -416,7 +559,7 @@ function Vexx:OpenPopup(anchor, width, height, onClose)
 	Overlay.Visible = true
 	local catcher = New("TextButton", {Parent = Overlay, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 1})
 	local screen = Gui.AbsoluteSize
-	local ap, as = anchor.AbsolutePosition, anchor.AbsoluteSize
+	local ap, as = anchor.AbsolutePosition - Gui.AbsolutePosition, anchor.AbsoluteSize
 	local x = math.clamp(ap.X + as.X - width, 8, math.max(screen.X - width - 8, 8))
 	local y = ap.Y + as.Y + 4
 	if y + height > screen.Y - 8 then y = ap.Y - height - 4 end
@@ -444,7 +587,7 @@ function Vexx:Notify(cfg)
 	Corner(toast, 8); Stroke(toast, "Stroke")
 	Frame({Parent = toast, Size = UDim2.new(0, 3, 1, 0), BackgroundTransparency = 0, BackgroundColor3 = color})
 	local content = Frame({Parent = toast, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y})
-	local nIcon = Box("Elevated", {Parent = toast, Position = UDim2.fromOffset(16, 12), Size = UDim2.fromOffset(26, 26)})
+	local nIcon = Frame({Parent = toast, Position = UDim2.fromOffset(16, 12), Size = UDim2.fromOffset(26, 26)})
 	Corner(nIcon, 13)
 	MakeIcon(nIcon, cfg.Icon or ({info = "info", success = "checkcircle", warn = "alert", error = "xcircle"})[cfg.Type or "info"] or "info", 14, nil, color)
 	Pad(content, 52, 12, 14, 14)
@@ -521,23 +664,24 @@ local function MakeRow(container, o, opts)
 	if opts.Clickable then props.Text = ""; props.AutoButtonColor = false end
 	local row = New(opts.Clickable and "TextButton" or "Frame", props)
 	Vexx:Bind(row, {BackgroundColor3 = "Surface"})
-	Corner(row, 8)
+	Corner(row, 6)
 	local rowStroke = Stroke(row, "Stroke")
+	rowStroke.Transparency = .35
 
 	local stack = Frame({Parent = row, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y})
 	New("UIListLayout", {Parent = stack, SortOrder = LO})
 	local body = Frame({Parent = stack, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1})
-	Pad(body, 14, 10, 14, opts.Tight and 2 or 10)
-	New("UISizeConstraint", {Parent = body, MinSize = Vector2.new(0, opts.Tight and 34 or 44)})
+	Pad(body, 14, 7, 14, opts.Tight and 2 or 7)
+	New("UISizeConstraint", {Parent = body, MinSize = Vector2.new(0, opts.Tight and 32 or 40)})
 	New("UIListLayout", {Parent = body, FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = LO, Padding = UDim.new(0, 10)})
 
 	local w = opts.ControlWidth
 	local iconW = 0
 	if HasIcon(cfg.Icon) then
 		iconW = 38
-		local tile = Box("Elevated", {Parent = body, Size = UDim2.fromOffset(28, 28), LayoutOrder = 0})
+		local tile = Frame({Parent = body, Size = UDim2.fromOffset(28, 28), LayoutOrder = 0})
 		Corner(tile, 7)
-		o.IconHandle = MakeIcon(tile, cfg.Icon, 14, nil, "SubText")
+		o.IconHandle = MakeIcon(tile, cfg.Icon, 16, nil, "SubText")
 	end
 	local text = Frame({Parent = body, Size = UDim2.new(1, -((w and (w + 10) or 0) + iconW), 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1})
 	o.TextFrame, o._extra = text, 0
@@ -552,12 +696,18 @@ local function MakeRow(container, o, opts)
 	if not cfg.Title or cfg.Title == "" then o.TitleLabel.Visible = false end
 
 	o.Lock = Box("Background", {Parent = row, Size = UDim2.fromScale(1, 1), BackgroundTransparency = .4, Active = true, Visible = false, ZIndex = 5})
-	Corner(o.Lock, 8)
+	Corner(o.Lock, 6)
 	if opts.Clickable then
 		row.MouseEnter:Connect(function() if o.Enabled then Tween(row, .1, {BackgroundColor3 = Vexx.Theme.Hover}) end end)
 		row.MouseLeave:Connect(function() Tween(row, .1, {BackgroundColor3 = Vexx.Theme.Surface}) end)
 	end
 	Vexx:Tooltip(row, cfg.Tooltip)
+	if container.Grouped then
+		rowStroke.Enabled = false
+		if container._n > 1 then
+			Box("Stroke", {Parent = stack, Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = .35, LayoutOrder = 0})
+		end
+	end
 	o.Row, o.Body, o.Stack, o.RowStroke = row, body, stack, rowStroke
 	return row
 end
@@ -583,11 +733,15 @@ function Container:AddSection(title, opts)
 	local header = New("TextButton", {Parent = holder, Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, LayoutOrder = 0, BorderSizePixel = 0})
 	local lx = 2
 	if HasIcon(opts.Icon) then MakeIcon(header, opts.Icon, 13, {Position = UDim2.fromOffset(9, 11)}, "SubText"); lx = 22 end
-	Label({Parent = header, Size = UDim2.new(1, -(lx + 22), 1, 0), Position = UDim2.fromOffset(lx, 0), Text = string.upper(title), Font = FontBold, TextSize = 11}, "SubText")
+	Label({Parent = header, Size = UDim2.new(1, -(lx + 22), 1, 0), Position = UDim2.fromOffset(lx, 0), Text = title, Font = FontBold, TextSize = 12}, "SubText")
 	local chev = Label({Parent = header, AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, -2, .5, 0), Size = UDim2.fromOffset(16, 16), Text = "›", TextSize = 16, TextXAlignment = Enum.TextXAlignment.Center, Rotation = 90}, "SubText")
 	local content = Frame({Parent = holder, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1})
 	New("UIListLayout", {Parent = content, Padding = UDim.new(0, 6), SortOrder = LO})
 	sec.Frame, sec.Holder = content, holder
+	sec.Grouped = true
+	content:FindFirstChildOfClass("UIListLayout").Padding = UDim.new(0, 0)
+	Corner(content, 6)
+	Stroke(content, "Stroke")
 	function sec:SetCollapsed(b)
 		content.Visible = not b
 		Tween(chev, .15, {Rotation = b and 0 or 90})
@@ -608,7 +762,7 @@ function Container:AddButton(cfg)
 	Corner(pill, 6)
 	local ps = Stroke(pill, "Stroke")
 	local pl = Label({Parent = pill, Size = UDim2.fromScale(1, 1), Text = cfg.ButtonText or "Ejecutar", TextXAlignment = Enum.TextXAlignment.Center, Font = FontMed, TextSize = 12})
-	o.Row.MouseEnter:Connect(function() if o.Enabled then Tween(pill, .1, {BackgroundColor3 = Vexx.Theme.Accent}); Tween(pl, .1, {TextColor3 = Vexx.Theme.OnAccent}); ps.Color = Vexx.Theme.Accent end end)
+	o.Row.MouseEnter:Connect(function() if o.Enabled then ps.Color = Vexx.Theme.Accent end end)
 	o.Row.MouseLeave:Connect(function() Tween(pill, .1, {BackgroundColor3 = Vexx.Theme.Elevated}); Tween(pl, .1, {TextColor3 = Vexx.Theme.Text}); ps.Color = Vexx.Theme.Stroke end)
 	function o:SetButtonText(t) pl.Text = t end
 	function o:Fire()
@@ -647,6 +801,7 @@ function Container:AddToggle(id, cfg)
 		SetFlag(self, v and true or false)
 		render(true)
 		if not silent then self:_fire(self.Value) end
+		if Vexx._toggleChanged then Vexx:_toggleChanged() end
 	end
 	o.Row.MouseButton1Click:Connect(function() if o.Enabled then o:SetValue(not o.Value) end end)
 	o._save = function() return o.Value end
@@ -1132,13 +1287,15 @@ function Container:AddStatGrid(tiles, cols)
 		Corner(tile, 8); Stroke(tile, "Stroke")
 		local tx = 12
 		if HasIcon(t.Icon) then
-			local it = Box("Elevated", {Parent = tile, AnchorPoint = Vector2.new(0, .5), Position = UDim2.new(0, 12, .5, 0), Size = UDim2.fromOffset(32, 32)})
+			local it = Frame({Parent = tile, AnchorPoint = Vector2.new(0, .5), Position = UDim2.new(0, 12, .5, 0), Size = UDim2.fromOffset(32, 32)})
 			Corner(it, 8)
-			MakeIcon(it, t.Icon, 16, nil, "Accent")
+			MakeIcon(it, t.Icon, 16, nil, "SubText")
 			tx = 54
 		end
 		local val = Label({Parent = tile, Position = UDim2.fromOffset(tx, 10), Size = UDim2.new(1, -(tx + 10), 0, 20), Text = tostring(t.Value or "--"), Font = FontBold, TextSize = 15, TextTruncate = Enum.TextTruncate.AtEnd})
 		Label({Parent = tile, Position = UDim2.fromOffset(tx, 32), Size = UDim2.new(1, -(tx + 10), 0, 14), Text = t.Title, TextSize = 11}, "SubText")
+		val.TextScaled = true
+		New("UITextSizeConstraint", {Parent = val, MinTextSize = 10, MaxTextSize = 15})
 		o.Tiles[t.Key or t.Title] = val
 	end
 	function o:Set(key, text) local x = self.Tiles[key]; if x then x.Text = tostring(text) end end
@@ -1158,7 +1315,7 @@ function Container:AddHero()
 	Stroke(av, "Stroke")
 	local greet = Label({Parent = card, Position = UDim2.fromOffset(92, 18), Size = UDim2.new(1, -340, 0, 14), Text = "", TextSize = 12}, "SubText")
 	Label({Parent = card, Position = UDim2.fromOffset(92, 33), Size = UDim2.new(1, -340, 0, 24), Text = lp.DisplayName, Font = FontBold, TextSize = 18, TextTruncate = Enum.TextTruncate.AtEnd})
-	Label({Parent = card, Position = UDim2.fromOffset(92, 58), Size = UDim2.new(1, -340, 0, 14), Text = string.format("@%s  ·  ID %d  ·  %d días de cuenta", lp.Name, lp.UserId, lp.AccountAge), TextSize = 11, TextTruncate = Enum.TextTruncate.AtEnd}, "SubText")
+	Label({Parent = card, Position = UDim2.fromOffset(92, 58), Size = UDim2.new(1, -340, 0, 14), Text = string.format("@%s     ID %d", lp.Name, lp.UserId), TextSize = 11, TextTruncate = Enum.TextTruncate.AtEnd}, "SubText")
 	local clock = Label({Parent = card, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 16), Size = UDim2.fromOffset(200, 30), Text = "", Font = FontBold, TextSize = 24, TextXAlignment = Enum.TextXAlignment.Right})
 	local date = Label({Parent = card, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 48), Size = UDim2.fromOffset(240, 14), Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right}, "SubText")
 	local sess = Label({Parent = card, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 64), Size = UDim2.fromOffset(240, 14), Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right}, "SubText")
@@ -1167,7 +1324,7 @@ function Container:AddHero()
 		date.Text = DateText()
 		greet.Text = Greeting() .. ","
 		local e = math.floor(os.clock() - t0)
-		sess.Text = string.format("Sesión  %02d:%02d:%02d", e // 3600, (e % 3600) // 60, e % 60)
+		sess.Text = string.format("Sesión %02d:%02d", e // 60, e % 60)
 	end
 	table.insert(ClockFns, upd)
 	pcall(upd)
@@ -1239,7 +1396,7 @@ local function PreviewRig()
 	return model
 end
 
-local EDGE, SIGN = .07, {-1, 1}
+local EDGE, SIGN = .045, {-1, 1}
 local function MakeBox(parent, color)
 	local hb = {}
 	local fill = Instance.new("Part")
@@ -1296,11 +1453,13 @@ function Container:AddPreview(id, cfg)
 	local conns = {}
 
 	local card = Box("Surface", {Parent = self.Frame, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = self:_next()})
-	Corner(card, 8); Stroke(card, "Stroke")
+	Corner(card, 6)
+	local cardStroke = Stroke(card, "Stroke")
+	cardStroke.Enabled = not self.Grouped
 	New("UIListLayout", {Parent = card, SortOrder = LO})
 
 	local head = Frame({Parent = card, Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 1})
-	Label({Parent = head, Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -28, 1, 0), Text = cfg.Title or "Preview / Target Part", Font = FontBold, TextSize = 13})
+	Label({Parent = head, Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -28, 1, 0), Text = cfg.Title or "Parte objetivo", Font = FontBold, TextSize = 13})
 
 	local holder = Frame({Parent = card, Size = UDim2.new(1, 0, 0, height + 4), LayoutOrder = 2})
 	Pad(holder, 14, 0, 14, 4)
@@ -1318,8 +1477,8 @@ function Container:AddPreview(id, cfg)
 	local leftClip = Frame({Parent = stage, Size = UDim2.fromScale(.5, 1), ClipsDescendants = true, ZIndex = 2})
 	local vfR, vfL = newVF(rightClip, true), newVF(leftClip, false)
 
-	local occLbl = Label({Parent = stage, Position = UDim2.fromOffset(10, 8), Size = UDim2.fromOffset(160, 14), Text = "Occluded / Target View", TextSize = 11, ZIndex = 5}, "SubText")
-	local visLbl = Label({Parent = stage, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 8), Size = UDim2.fromOffset(160, 14), Text = "Visible View", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5}, "SubText")
+	local occLbl = Label({Parent = stage, Position = UDim2.fromOffset(10, 8), Size = UDim2.fromOffset(160, 14), Text = "Oculto", TextSize = 11, ZIndex = 5}, "SubText")
+	local visLbl = Label({Parent = stage, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 8), Size = UDim2.fromOffset(160, 14), Text = "Visible", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5}, "SubText")
 	local loading = Label({Parent = stage, Size = UDim2.fromScale(1, 1), Text = "Cargando vista previa…", TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4}, "SubText")
 
 	local chip = Box("Elevated", {Parent = stage, AnchorPoint = Vector2.new(.5, 1), Position = UDim2.new(.5, 0, 1, -10), Size = UDim2.fromOffset(0, 22), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 7})
@@ -1335,7 +1494,7 @@ function Container:AddPreview(id, cfg)
 
 	local function applySplit()
 		leftClip.Visible, div.Visible, occLbl.Visible = state.Split, state.Split, state.Split
-		visLbl.Text = state.Split and "Visible View" or "Normal View"
+		visLbl.Text = state.Split and "Visible" or "Normal"
 		leftClip.Size = UDim2.fromScale(split, 1)
 		vfL.Size = UDim2.fromScale(1 / math.max(split, .02), 1)
 		rightClip.Size = state.Split and UDim2.fromScale(1 - split, 1) or UDim2.fromScale(1, 1)
@@ -1374,18 +1533,18 @@ function Container:AddPreview(id, cfg)
 				hbL[i]:Style(Neutral, .84, .35)
 				hbR[i]:Style(Neutral, 1, .5)
 			else
-				hbL[i]:Style(Neutral, 1, .82)
+				hbL[i]:Style(Neutral, 1, 1)
 				hbR[i]:Style(Neutral, 1, 1)
 			end
 		end
-		chipTxt.Text = "Target: " .. tostring(state.Part)
+		chipTxt.Text = "Objetivo: " .. tostring(state.Part)
 	end
 	local function loadScene(model)
 		clearScene()
 		mL, mR = model:Clone(), model:Clone()
 		for _, d in ipairs(mL:GetDescendants()) do
-			if d:IsA("BasePart") then d.Transparency = math.max(d.Transparency, .72)
-			elseif d:IsA("Decal") or d:IsA("Texture") then d.Transparency = math.max(d.Transparency, .72) end
+			if d:IsA("BasePart") then d.Transparency = math.max(d.Transparency, .45)
+			elseif d:IsA("Decal") or d:IsA("Texture") then d.Transparency = math.max(d.Transparency, .45) end
 		end
 		mL.Parent, mR.Parent = vfL, vfR
 		camL, camR = Instance.new("Camera"), Instance.new("Camera")
@@ -1437,11 +1596,11 @@ function Container:AddPreview(id, cfg)
 	local ctl = setmetatable({Frame = ctlFrame, _n = 0, TabTitle = self.TabTitle}, Container)
 	local function flat(o) o.Row.BackgroundTransparency = 1; o.RowStroke.Enabled = false; return o end
 
-	local partO = flat(ctl:AddDropdown(id .. "Part", {Icon = "target", Title = "Target Part", Description = "También puedes hacer clic sobre el avatar", Values = DefaultParts, Default = state.Part, NoSave = cfg.NoSave, Callback = function(v)
+	local partO = flat(ctl:AddDropdown(id .. "Part", {Icon = "target", Title = "Parte", Description = "También puedes hacer clic sobre el avatar", Values = DefaultParts, Default = state.Part, NoSave = cfg.NoSave, Callback = function(v)
 		if not v then return end
 		state.Part = v; applyBoxes(); applyStyles(); fire()
 	end}))
-	local sizeO = flat(ctl:AddSlider(id .. "Size", {Title = "Target Size (Studs)", Min = cfg.Min or 0, Max = cfg.Max or 5, Step = cfg.Step or .25, Default = state.Size, NoSave = cfg.NoSave, Callback = function(v)
+	local sizeO = flat(ctl:AddSlider(id .. "Size", {Title = "Tamaño (studs)", Min = cfg.Min or 0, Max = cfg.Max or 5, Step = cfg.Step or .25, Default = state.Size, NoSave = cfg.NoSave, Callback = function(v)
 		state.Size = v; applyBoxes(); fire()
 	end}))
 
@@ -1460,10 +1619,10 @@ function Container:AddPreview(id, cfg)
 		if sw then sw.Size = UDim2.new(1, 0, 0, 20) end
 		return o
 	end
-	local occO = colorHalf(1, "Occluded", "Color Occluded", state.Occluded, function(c) state.Occluded = c end)
-	local visO = colorHalf(2, "Visible", "Color Visible", state.Visible, function(c) state.Visible = c end)
+	local occO = colorHalf(1, "Occluded", "Color oculto", state.Occluded, function(c) state.Occluded = c end)
+	local visO = colorHalf(2, "Visible", "Color visible", state.Visible, function(c) state.Visible = c end)
 
-	local splitO = flat(ctl:AddToggle(id .. "Split", {Title = "Split Preview", Description = "Occluded / Normal", Default = state.Split, NoSave = cfg.NoSave, Callback = function(v)
+	local splitO = flat(ctl:AddToggle(id .. "Split", {Title = "Vista dividida", Description = "Oculto / visible", Default = state.Split, NoSave = cfg.NoSave, Callback = function(v)
 		state.Split = v; applySplit(); fire()
 	end}))
 
@@ -1476,6 +1635,7 @@ function Container:AddPreview(id, cfg)
 	end
 	local function pick(m)
 		if not camCF then return nil end
+		m = m + Gui.AbsolutePosition
 		local ap, as = stage.AbsolutePosition, stage.AbsoluteSize
 		local mx, my = (m.X - ap.X) / math.max(as.X, 1), (m.Y - ap.Y) / math.max(as.Y, 1)
 		if mx < 0 or mx > 1 or my < 0 or my > 1 then return nil end
@@ -1520,7 +1680,7 @@ function Container:AddPreview(id, cfg)
 		if destroyed or not camL or not IsShown(stage) then return end
 		if not pressing and cfg.AutoRotate ~= false then ang += dt * .45 end
 		aspect = math.max(stage.AbsoluteSize.X, 1) / math.max(stage.AbsoluteSize.Y, 1)
-		local dH = (bbox.Y / 2 + .8) / tv
+		local dH = (bbox.Y / 2 + 1.5) / tv
 		local dW = (bbox.X / 2 + .8) / (tv * aspect)
 		local dist = math.max(dH, dW) + bbox.Z / 2
 		camCF = CFrame.lookAt(center + CFrame.Angles(0, ang, 0) * Vector3.new(0, 0, dist), center)
@@ -1533,7 +1693,7 @@ function Container:AddPreview(id, cfg)
 
 	applySplit()
 	rebuild()
-	chipTxt.Text = "Target: " .. tostring(state.Part)
+	chipTxt.Text = "Objetivo: " .. tostring(state.Part)
 
 	local o = {Frame = card, Part = partO, Size = sizeO, Occluded = occO, Visible = visO, SplitToggle = splitO}
 	function o:Get() return {Part = state.Part, Size = state.Size, Occluded = state.Occluded, Visible = state.Visible, Split = state.Split} end
@@ -1690,17 +1850,290 @@ function Vexx:LoadAutoload()
 	end
 end
 
+--// ================================ EXTRAS: PINS / PÁNICO / ACTIVOS ================================
+do
+	local pins, pinFns, toggleFns = {}, {}, {}
+	local unloadFns, snapshot, hud = {}, nil, nil
+
+	local function pinFile() return Vexx.ConfigFolder .. "/pins_" .. tostring(game.PlaceId) .. ".json" end
+	pcall(function()
+		if isfile and readfile and isfile(pinFile()) then
+			for _, id in ipairs(HttpService:JSONDecode(readfile(pinFile()))) do table.insert(pins, id) end
+		end
+	end)
+
+	local function userToggles()
+		local out = {}
+		for id, o in pairs(Vexx.Options) do
+			if o.Kind == "Toggle" and not tostring(id):find("^Vexx") then table.insert(out, o) end
+		end
+		table.sort(out, function(a, b) return (a.Config.Title or a.Id) < (b.Config.Title or b.Id) end)
+		return out
+	end
+
+	function Vexx:GetPins() return pins end
+	function Vexx:OnPins(fn) table.insert(pinFns, fn); pcall(fn) end
+	function Vexx:TogglePin(id)
+		local i = table.find(pins, id)
+		if i then table.remove(pins, i) else table.insert(pins, id) end
+		pcall(function()
+			if not (writefile and makefolder and isfolder) then return end
+			if not isfolder(self.ConfigFolder) then makefolder(self.ConfigFolder) end
+			writefile(pinFile(), HttpService:JSONEncode(pins))
+		end)
+		for _, fn in ipairs(pinFns) do pcall(fn) end
+		self:Notify({Title = i and "Desanclado" or "Anclado en Inicio", Content = self.Options[id] and self.Options[id].Config.Title or id, Duration = 2})
+	end
+
+	function Vexx:OnToggle(fn) table.insert(toggleFns, fn); pcall(fn) end
+	function Vexx:_toggleChanged() for _, fn in ipairs(toggleFns) do pcall(fn) end end
+
+	function Vexx:IsPanicked() return snapshot ~= nil end
+	function Vexx:Panic()
+		if snapshot then
+			local list = snapshot
+			snapshot = nil
+			for _, o in ipairs(list) do if self.Options[o.Id] == o then o:SetValue(true) end end
+			self:Notify({Title = "Restaurado", Content = #list .. " funciones reactivadas.", Type = "success", Duration = 3})
+		else
+			local list = {}
+			for _, o in ipairs(userToggles()) do
+				if o.Value and not o.Config.PanicSafe then table.insert(list, o); o:SetValue(false) end
+			end
+			if #list == 0 then return self:Notify({Title = "Pánico", Content = "No hay funciones activas.", Duration = 2}) end
+			snapshot = list
+			self:Notify({Title = "Pánico", Content = #list .. " funciones apagadas. Repite para restaurar.", Type = "warn", Duration = 4})
+		end
+		self:_toggleChanged()
+	end
+
+	function Vexx:OnUnload(fn) table.insert(unloadFns, fn) end
+	-- Apaga las funciones (restaurando sus efectos) antes de destruir la UI
+	function Vexx:_shutdown()
+		for _, o in ipairs(userToggles()) do if o.Value then pcall(o.SetValue, o, false) end end
+		for _, fn in ipairs(unloadFns) do pcall(fn) end
+	end
+
+	-- Lista de funciones activas en pantalla (arriba a la derecha)
+	function Vexx:SetActiveList(state)
+		if not hud then
+			hud = Frame({Parent = Gui, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 56), Size = UDim2.fromOffset(220, 600), ZIndex = 6, Visible = false})
+			New("UIListLayout", {Parent = hud, Padding = UDim.new(0, 4), SortOrder = LO, HorizontalAlignment = Enum.HorizontalAlignment.Right})
+			local shown = {}
+			self:OnToggle(function()
+				for _, o in ipairs(userToggles()) do
+					local chip = shown[o]
+					if o.Value and not chip then
+						chip = Box("Surface", {Parent = hud, Size = UDim2.fromOffset(0, 22), AutomaticSize = Enum.AutomaticSize.X})
+						Corner(chip, 5); Stroke(chip, "Stroke"); Pad(chip, 10, 0, 10, 0)
+						Label({Parent = chip, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = o.Config.Title or o.Id, TextSize = 12, Font = FontMed})
+						shown[o] = chip
+					elseif not o.Value and chip then
+						chip:Destroy(); shown[o] = nil
+					end
+				end
+			end)
+		end
+		hud.Visible = state and true or false
+	end
+end
+
+--// ================================ INICIO ================================
+function Vexx._BuildHome(tab, hc)
+	local lp = Players.LocalPlayer
+	local Win = Vexx.Window
+	local Center = Enum.TextXAlignment.Center
+	local O, U = UDim2.fromOffset, UDim2.new
+
+	for _, c in ipairs(tab.Page:GetChildren()) do
+		if c:IsA("Frame") and c.LayoutOrder == 0 then c.Visible = false end
+	end
+	-- tamaño real (sin UIScale) para que el texto no se deforme
+	local canvas = Frame({Parent = tab.Frame, Size = U(1, 0, 0, 500), LayoutOrder = tab:_next()})
+	local right = Frame({Parent = canvas, Position = O(212, 0), Size = U(1, -212, 1, 0)})
+
+	local function box(parent, pos, size, radius, click, tint)
+		local c = New(click and "TextButton" or "Frame", {Parent = parent, Position = pos, Size = size, BorderSizePixel = 0, BackgroundColor3 = Color3.new(1, 1, 1)})
+		if click then c.Text = ""; c.AutoButtonColor = false end
+		Corner(c, radius or 14)
+		local st = Stroke(c, "Stroke")
+		local grad = New("UIGradient", {Parent = c, Rotation = 25})
+		local hover = false
+		local function paint()
+			local th = Vexx.Theme
+			local base = hover and th.Elevated or th.Surface
+			local to = tint and th[tint] or base
+			if hover and tint then to = to:Lerp(th.Text, .1) end
+			grad.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, base), ColorSequenceKeypoint.new(.3, base:Lerp(to, .2)), ColorSequenceKeypoint.new(1, to)})
+			st.Thickness = th.Outline
+		end
+		Vexx:OnTheme(paint)
+		if click then
+			c.MouseEnter:Connect(function() hover = true; paint() end)
+			c.MouseLeave:Connect(function() hover = false; paint() end)
+			c.MouseButton1Click:Connect(function() task.spawn(click) end)
+		end
+		return c
+	end
+	local function text(parent, x, y, w, h, str, px, key, font, align)
+		return Label({Parent = parent, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Text = str, TextSize = px, Font = font or FontMed, TextXAlignment = align, TextTruncate = Enum.TextTruncate.AtEnd}, key)
+	end
+	local function icon(parent, name, cx, cy, size, key)
+		return MakeIcon(parent, name, size, {Position = UDim2.fromOffset(cx, cy)}, key or "SubText")
+	end
+	local function circle(parent, x, y, d, key)
+		local f = Box(key, {Parent = parent, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(d, d)})
+		Corner(f, d)
+		return f
+	end
+
+	local prof = box(canvas, O(0, 0), O(200, 200), 12, nil, "TintProfile")
+	local av = New("ImageLabel", {Parent = prof, Position = O(52, 24), Size = O(96, 96), BorderSizePixel = 0, Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", lp.UserId)})
+	Vexx:Bind(av, {BackgroundColor3 = "Elevated"}); Corner(av, 96); Stroke(av, "Stroke").Thickness = 2
+	text(prof, 8, 134, 184, 22, lp.DisplayName, 18, "Text", FontBold, Center)
+	text(prof, 8, 160, 184, 18, "En línea • Conectado", 13, "SubText", Font, Center)
+
+	local exName = "Ejecutor"
+	pcall(function() exName = (identifyexecutor()) end)
+	local list = box(canvas, O(0, 212), O(200, 288), 12)
+	local lines = {}
+	for i, it in ipairs({{"info", "INFO"}, {"chip", "SISTEMA"}, {"activity", "TELEMETRÍA"}, {"list", "SERVIDOR"}, {"layout", "FPS"}}) do
+		local y = 9 + (i - 1) * 54
+		icon(list, it[1], 22, y + 27, 20, "Text")
+		text(list, 42, y + 8, 152, 18, it[2], 14, "Text", FontBold)
+		lines[i] = text(list, 42, y + 28, 154, 17, "--", 12, "SubText", Font)
+	end
+	lines[1].Text = "Sesión: " .. exName .. " conectado"
+
+	local status = box(right, O(0, 0), U(.6, -6, 0, 96), 12, nil, "TintStatus")
+	local wave = Frame({Parent = status, AnchorPoint = Vector2.new(1, 0), Position = U(1, -6, 0, 4), Size = O(110, 88), ClipsDescendants = true})
+	text(status, 16, 24, 170, 22, "ESTADO Y SESIÓN", 16, "Text", FontBold)
+	text(status, 16, 54, 190, 18, "Activo • " .. exName .. " conectado", 13, "SubText", Font)
+	local segs = {}
+	for i = 1, 24 do segs[i] = Box("Accent", {Parent = wave, AnchorPoint = Vector2.new(.5, .5)}) end
+	local function draw(t)
+		local px, py
+		for i = 0, 24 do
+			local x = i * 110 / 24
+			local y = 44 + math.sin(x * .09 + t * 1.4) * 24 * (i / 24)
+			if px then
+				local dx, dy, sg = x - px, y - py, segs[i]
+				sg.Position = O((x + px) / 2, (y + py) / 2)
+				sg.Size = O(math.sqrt(dx * dx + dy * dy) + 1, 2)
+				sg.Rotation = math.deg(math.atan2(dy, dx))
+				sg.BackgroundTransparency = .2 + .8 * (1 - i / 24)
+			end
+			px, py = x, y
+		end
+	end
+	draw(0)
+	local lastDraw = 0
+	Vexx:Connect(RunService.RenderStepped, function()
+		local t = os.clock()
+		if t - lastDraw >= 1 / 30 and tab.Page.Visible and Win.Root.Visible then lastDraw = t; draw(t) end
+	end)
+
+	local caps = {{"loadstring", loadstring}, {"getgenv", getgenv}, {"gethui", gethui}, {"request", request or http_request},
+		{"writefile", writefile}, {"setclipboard", setclipboard}, {"hookfunction", hookfunction},
+		{"hookmetamethod", hookmetamethod}, {"getconnections", getconnections}, {"Drawing", Drawing}}
+	local missing = {}
+	for _, c in ipairs(caps) do if c[2] == nil then table.insert(missing, c[1]) end end
+	local ex = box(right, U(.6, 6, 0, 0), U(.4, -6, 0, 96), 12, function()
+		Vexx:Notify({Title = exName, Content = #missing == 0 and "Todas las funciones comprobadas existen." or ("Faltan: " .. table.concat(missing, ", ")), Duration = 7})
+	end, "TintExec")
+	text(ex, 14, 24, 0, 22, string.upper(exName) .. " / ESTADO", 14, "Text", FontBold).Size = U(1, -20, 0, 22)
+	text(ex, 14, 54, 150, 18, string.format("%d/%d funciones", #caps - #missing, #caps), 13, "SubText", Font)
+
+	local panel = box(right, O(0, 108), U(1, 0, 0, 268), 12, nil, "TintServer")
+	local function tile(col, cols, row, ic, name, value, click)
+		local b = box(panel, U((col - 1) / cols, 8, 0, 10 + (row - 1) * 128), U(1 / cols, -12, 0, 120), 10, click)
+		icon(b, ic, 28, 30, 32)
+		local n = text(b, 10, 60, 0, 18, name, 13, "SubText")
+		local v = text(b, 10, 84, 0, 24, value, 18, "Text", FontBold)
+		n.Size, v.Size = U(1, -14, 0, 18), U(1, -14, 0, 24)
+		return v
+	end
+	local vPlayers = tile(1, 3, 1, "users", "Jugadores", "--")
+	local vMax = tile(2, 3, 1, "users", "Máx. jugadores", "--")
+	local vRegion = tile(3, 3, 1, "globe", "Región", "")
+	vRegion.TextSize = 14
+	local vTime = tile(1, 4, 2, "clock", "Servidor", "--")
+	tile(2, 4, 2, "copy", "Unión", "Copiar", function()
+		local script = string.format('game:GetService("TeleportService"):TeleportToPlaceInstance(%d, "%s", game.Players.LocalPlayer)', game.PlaceId, game.JobId)
+		if setclipboard and pcall(setclipboard, script) then
+			Vexx:Notify({Title = "Copiado", Content = "Script de unión", Type = "success", Duration = 2})
+		else
+			Vexx:Notify({Title = "Portapapeles", Content = "Tu ejecutor no soporta setclipboard.", Type = "error"})
+		end
+	end)
+	local vMem = tile(3, 4, 2, "chip", "Memoria", "--")
+	local vPing = tile(4, 4, 2, "wifi", "Ping", "--")
+
+	local code = hc.Discord and tostring(hc.Discord):match("([%w%-_]+)/?$")
+	local disc = box(right, O(0, 388), U(1, 0, 0, 112), 12, function()
+		if not code then
+			return Vexx:Notify({Title = "Discord", Content = 'Configura tu invitación en AddHomeTab({Discord = "codigo"}).', Type = "warn", Duration = 5})
+		end
+		if setclipboard then pcall(setclipboard, "https://discord.gg/" .. code) end
+		Vexx:Notify({Title = "Discord", Content = "Invitación copiada.", Type = "success", Duration = 3})
+		local req = request or http_request
+		if req then
+			pcall(req, {Url = "http://127.0.0.1:6463/rpc?v=1", Method = "POST",
+				Headers = {["Content-Type"] = "application/json", Origin = "https://discord.com"},
+				Body = HttpService:JSONEncode({cmd = "INVITE_BROWSER", nonce = HttpService:GenerateGUID(false), args = {code = code}})})
+		end
+	end, "TintDiscord")
+	local head = Box("Text", {Parent = disc, Position = O(20, 33), Size = O(62, 45)})
+	Corner(head, 18)
+	circle(head, 13, 17, 12, "Surface"); circle(head, 37, 17, 12, "Surface")
+	local chin = Box("Surface", {Parent = head, Position = O(19, 37), Size = O(24, 10)})
+	Corner(chin, 5)
+	text(disc, 100, 30, 0, 28, "DISCORD", 24, "Text", FontBold).Size = U(1, -110, 0, 28)
+	text(disc, 100, 64, 0, 20, "Únete al servidor • Comunidad y soporte", 14, "SubText", Font).Size = U(1, -110, 0, 20)
+
+	---------------- Actualización ----------------
+	local region = "--"
+	local function update()
+		local count, max = #Players:GetPlayers(), Players.MaxPlayers
+		vPlayers.Text = count .. " / " .. max
+		vMax.Text = max .. " máx"
+		vRegion.Text = region .. " • " .. Vexx.Ping .. " ms"
+		local e = math.floor(workspace.DistributedGameTime)
+		vTime.Text = string.format("%02d:%02d:%02d", e // 3600, (e % 3600) // 60, e % 60)
+		local mem, recv = 0, 0
+		pcall(function() mem = math.floor(Stats:GetTotalMemoryUsageMb()) end)
+		pcall(function() recv = math.floor(Stats.DataReceiveKbps) end)
+		vMem.Text = mem .. " MB"
+		vPing.Text = Vexx.Ping .. " ms"
+		lines[2].Text = string.format("Cuadro: %.1f ms • RAM: %d MB", 1000 / math.max(Vexx.FPS, 1), mem)
+		lines[3].Text = string.format("Red: %d KB/s • %d ms", recv, Vexx.Ping)
+		lines[4].Text = (Win.GameName or game.Name) .. " • " .. count .. "/" .. max
+		lines[5].Text = Vexx.FPS .. " FPS"
+	end
+	table.insert(ClockFns, update)
+	pcall(update)
+	task.spawn(function()
+		local ok, info = pcall(function() return Service("MarketplaceService"):GetProductInfo(game.PlaceId) end)
+		Win.GameName = ok and info and info.Name or game.Name
+	end)
+	task.spawn(function()
+		local ok, c = pcall(function() return Service("LocalizationService"):GetCountryRegionForPlayerAsync(lp) end)
+		if ok then region = c end
+	end)
+end
+
 --// ================================ VENTANA ================================
 function Vexx:CreateWindow(cfg)
 	cfg = cfg or {}
-	local W, H = 700, 480
+	local W, H = 1040, 620
 	if typeof(cfg.Size) == "Vector2" then W, H = cfg.Size.X, cfg.Size.Y
 	elseif typeof(cfg.Size) == "UDim2" then W, H = cfg.Size.X.Offset, cfg.Size.Y.Offset end
 	local TabW = cfg.TabWidth or 172
+	local compact = TabW <= 80
 	local HB = 46 -- alto de la cabecera
 	local intro = cfg.Intro ~= false
-	local introTime = cfg.IntroTime or 1.1
-	local MinW, MinH = 600, 360
+	local introTime = cfg.IntroTime or .35
+	local MinW, MinH = 780, 420
 	if cfg.Theme then Vexx:SetTheme(cfg.Theme) end
 	Vexx.MenuKeyDefault = cfg.MenuKey and cfg.MenuKey.Name or "RightControl"
 	if cfg.Title then Vexx.WatermarkTitle = cfg.Title end
@@ -1711,15 +2144,15 @@ function Vexx:CreateWindow(cfg)
 
 	local Root = Frame({Parent = Gui, Position = UDim2.fromOffset(math.floor((vp.X - W) / 2), math.floor((vp.Y - H) / 2)), Size = UDim2.fromOffset(W, H), ZIndex = 2, Visible = not intro})
 	local Scale = New("UIScale", {Parent = Root, Scale = 1})
-	New("ImageLabel", {Parent = Root, BackgroundTransparency = 1, Position = UDim2.fromOffset(-20, -14), Size = UDim2.new(1, 40, 1, 40), Image = "rbxassetid://6014261993", ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = .45, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450), ZIndex = 0})
+	New("ImageLabel", {Parent = Root, BackgroundTransparency = 1, Position = UDim2.fromOffset(-20, -14), Size = UDim2.new(1, 40, 1, 40), Image = "rbxassetid://6014261993", ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = .6, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450), ZIndex = 0})
 	local Main = Box("Background", {Parent = Root, Size = UDim2.fromScale(1, 1), ClipsDescendants = true})
-	Corner(Main, 12); Stroke(Main, "Stroke")
+	Corner(Main, 10); Stroke(Main, "Stroke")
 	Win.Root, Win.Main, Win.Scale = Root, Main, Scale
 
 	-- Animación de entrada: escala + fundido (una cortina del color del fondo que se desvanece)
 	local function playIn()
 		local cover = Frame({Parent = Main, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, ZIndex = 95})
-		Vexx:Bind(cover, {BackgroundColor3 = "Background"}); Corner(cover, 12)
+		Vexx:Bind(cover, {BackgroundColor3 = "Background"}); Corner(cover, 10)
 		Tween(cover, .38, {BackgroundTransparency = 1})
 		task.delay(.45, function() cover:Destroy() end)
 		Scale.Scale = Vexx.ScaleValue * .95
@@ -1739,7 +2172,6 @@ function Vexx:CreateWindow(cfg)
 	local SubLbl = Label({Parent = Pill, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = cfg.SubTitle or "", TextSize = 10, Font = FontMed}, "SubText")
 	local Crumb = Label({Parent = TitleBar, AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, -84, .5, 0), Size = UDim2.fromOffset(170, 16), Text = "", TextSize = 12, TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd}, "SubText")
 	Box("Stroke", {Parent = Main, Position = UDim2.fromOffset(0, HB), Size = UDim2.new(1, 0, 0, 1)})
-	local topLine = Box("Accent", {Parent = Main, Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -28, 0, 1), BackgroundTransparency = .35, ZIndex = 3})
 	local function WinButton(icon, off, hoverKey, fn)
 		local b = New("TextButton", {Parent = TitleBar, AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, -off, .5, 0), Size = UDim2.fromOffset(28, 26), BackgroundTransparency = 1, BorderSizePixel = 0, Text = "", AutoButtonColor = false})
 		Corner(b, 6)
@@ -1758,13 +2190,21 @@ function Vexx:CreateWindow(cfg)
 	end
 
 	-- Sidebar
+	Win.TitleBar, Win.TitleGroup, Win.TabWidth, Win.Name = TitleBar, group, TabW, cfg.Title or "Vexx"
+	Box("Rail", {Parent = Main, Position = UDim2.fromOffset(0, HB + 1), Size = UDim2.new(0, TabW, 1, -(HB + 1))})
 	local Sidebar = Frame({Parent = Main, Position = UDim2.fromOffset(0, HB + 1), Size = UDim2.new(0, TabW, 1, -(HB + 1))})
-	Box("Stroke", {Parent = Main, Position = UDim2.fromOffset(TabW, HB + 1), Size = UDim2.new(0, 1, 1, -(HB + 1))})
+	Win.SideLine = Box("Stroke", {Parent = Main, Position = UDim2.fromOffset(TabW, HB + 1), Size = UDim2.new(0, 1, 1, -(HB + 1))})
 	local PalBtn = New("TextButton", {Parent = Sidebar, Position = UDim2.fromOffset(10, 10), Size = UDim2.new(1, -20, 0, 30), Text = "", AutoButtonColor = false, BorderSizePixel = 0, BackgroundTransparency = 0})
 	Vexx:Bind(PalBtn, {BackgroundColor3 = "Surface"}); Corner(PalBtn, 6); Stroke(PalBtn, "Stroke")
 	MakeIcon(PalBtn, "search", 13, {Position = UDim2.fromOffset(17, 15)}, "SubText")
 	Label({Parent = PalBtn, Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -80, 1, 0), Text = "Buscar", TextSize = 12}, "SubText")
 	Label({Parent = PalBtn, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 0), Size = UDim2.new(0, 40, 1, 0), Text = "Ctrl K", TextSize = 10, TextXAlignment = Enum.TextXAlignment.Right}, "SubText")
+	if compact then
+		for _, d in ipairs(PalBtn:GetChildren()) do
+			if d:IsA("TextLabel") then d.Visible = false elseif d:IsA("Frame") or d:IsA("ImageLabel") then d.Position = UDim2.fromScale(.5, .5) end
+		end
+		Vexx:Tooltip(PalBtn, "Buscar (Ctrl K)")
+	end
 	local TabList = New("ScrollingFrame", {Parent = Sidebar, Position = UDim2.fromOffset(0, 50), Size = UDim2.new(1, 0, 1, -112), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new()})
 	Pad(TabList, 10, 0, 10, 0)
 	New("UIListLayout", {Parent = TabList, Padding = UDim.new(0, 2), SortOrder = LO})
@@ -1781,15 +2221,25 @@ function Vexx:CreateWindow(cfg)
 	Label({Parent = Profile, Position = UDim2.fromOffset(54, 12), Size = UDim2.new(1, -62, 0, 16), Text = lp.DisplayName, Font = FontMed, TextSize = 12, TextTruncate = Enum.TextTruncate.AtEnd})
 	local ptime = Label({Parent = Profile, Position = UDim2.fromOffset(54, 29), Size = UDim2.new(1, -62, 0, 14), Text = "", TextSize = 11}, "SubText")
 	table.insert(ClockFns, function() ptime.Text = string.format("%s · %d fps · %d ms", os.date("%H:%M"), Vexx.FPS, Vexx.Ping) end)
+	if compact then
+		for _, d in ipairs(Profile:GetChildren()) do if d:IsA("TextLabel") then d.Visible = false end end
+		avatar.Position = UDim2.new(.5, -16, 0, 12)
+		statusDot.Position = UDim2.new(.5, 7, 0, 35)
+	end
 	local pbtn = New("TextButton", {Parent = Profile, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 3})
 	pbtn.MouseButton1Click:Connect(function() if Win.HomeTab then Win:SelectTab(Win.HomeTab) end end)
 
 	local Content = Frame({Parent = Main, Position = UDim2.fromOffset(TabW + 1, HB + 1), Size = UDim2.new(1, -(TabW + 1), 1, -(HB + 1)), ClipsDescendants = true})
 	local tabOrder = 0
+	Win.Sidebar, Win.Content = Sidebar, Content
 
 	function Win:AddTabHeader(text)
 		tabOrder += 1
-		local l = Label({Parent = TabList, Size = UDim2.new(1, 0, 0, 26), Text = string.upper(text), Font = FontBold, TextSize = 10, LayoutOrder = tabOrder}, "SubText")
+		if compact then
+			Box("Stroke", {Parent = TabList, Size = UDim2.new(1, 0, 0, 1), LayoutOrder = tabOrder})
+			return
+		end
+		local l = Label({Parent = TabList, Size = UDim2.new(1, 0, 0, 26), Text = string.upper(text), Font = FontMed, TextSize = 11, LayoutOrder = tabOrder}, "SubText")
 		Pad(l, 6, 4, 0, 0)
 	end
 
@@ -1813,23 +2263,18 @@ function Vexx:CreateWindow(cfg)
 		local bar = Box("Accent", {Parent = btn, AnchorPoint = Vector2.new(0, .5), Position = UDim2.new(0, 0, .5, 0), Size = UDim2.fromOffset(2, 0)})
 		Corner(bar, 1)
 		local x = 12
-		if HasIcon(c.Icon) then
-			tab.IconHandle = MakeIcon(btn, c.Icon, 15, {Position = UDim2.new(0, 22, .5, 0)}, "SubText")
+		if compact or HasIcon(c.Icon) then
+			tab.IconHandle = MakeIcon(btn, HasIcon(c.Icon) and c.Icon or "dot", compact and 18 or 15, {Position = compact and UDim2.fromScale(.5, .5) or UDim2.new(0, 22, .5, 0)}, "SubText")
 			x = 40
 		end
 		local lbl = New("TextLabel", {Parent = btn, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, 0), Size = UDim2.new(1, -x - 6, 1, 0), Text = c.Title, Font = FontMed, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd})
+		if compact then lbl.Visible = false; btn.Size = UDim2.new(1, 0, 0, 38); Vexx:Tooltip(btn, c.Title) end
 		local page = New("ScrollingFrame", {Parent = Content, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Visible = false})
 		Vexx:Bind(page, {ScrollBarImageColor3 = "Stroke"})
 		Pad(page, 18, 16, 20, 16)
 		New("UIListLayout", {Parent = page, Padding = UDim.new(0, 12), SortOrder = LO})
 		local head = Frame({Parent = page, Size = UDim2.new(1, 0, 0, 42), LayoutOrder = 0})
 		local hx = 0
-		if HasIcon(c.Icon) then
-			local tile = Box("Surface", {Parent = head, Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(0, 1)})
-			Corner(tile, 10); Stroke(tile, "Stroke")
-			MakeIcon(tile, c.Icon, 20, nil, "Accent")
-			hx = 52
-		end
 		Label({Parent = head, Position = UDim2.fromOffset(hx, 2), Size = UDim2.new(1, -hx, 0, 22), Text = c.Title, Font = FontBold, TextSize = 18})
 		Label({Parent = head, Position = UDim2.fromOffset(hx, 25), Size = UDim2.new(1, -hx, 0, 16), Text = c.Description or "", TextSize = 12}, "SubText")
 		tab.Frame, tab.Page, tab.Button = page, page, btn
@@ -1948,12 +2393,45 @@ function Vexx:CreateWindow(cfg)
 		if i.KeyCode == Enum.KeyCode.K and UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then Pal.Open() end
 	end)
 
+	-- Barra flotante al minimizar (arrastrable; un clic restaura)
+	local Mini = New("TextButton", {Parent = Gui, AnchorPoint = Vector2.new(.5, 0), Position = UDim2.new(.5, 0, 0, 12), Size = UDim2.fromOffset(190, 36), Text = "", AutoButtonColor = false, BorderSizePixel = 0, Visible = false, ZIndex = 30})
+	Vexx:Bind(Mini, {BackgroundColor3 = "Surface"}); Corner(Mini, 8); Stroke(Mini, "Stroke")
+	local miniTile = Box("Accent", {Parent = Mini, Position = UDim2.fromOffset(7, 7), Size = UDim2.fromOffset(22, 22)})
+	Corner(miniTile, 6)
+	MakeIcon(miniTile, cfg.Icon or "bolt", 12, nil, "OnAccent")
+	Label({Parent = Mini, Position = UDim2.fromOffset(38, 0), Size = UDim2.new(1, -70, 1, 0), Text = cfg.Title or "Vexx", Font = FontMed, TextSize = 13, TextTruncate = Enum.TextTruncate.AtEnd})
+	MakeIcon(Mini, "plus", 12, {Position = UDim2.new(1, -18, .5, 0)}, "SubText")
+	Vexx:Tooltip(Mini, "Restaurar (arrastra para mover)")
+	Mini.MouseEnter:Connect(function() Tween(Mini, .1, {BackgroundColor3 = Vexx.Theme.Elevated}) end)
+	Mini.MouseLeave:Connect(function() Tween(Mini, .1, {BackgroundColor3 = Vexx.Theme.Surface}) end)
+
+	local miniFrom, miniPos, miniMoved
+	Mini.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 then
+			miniFrom, miniPos, miniMoved = UserInputService:GetMouseLocation(), Mini.Position, false
+		end
+	end)
+	Vexx:Connect(UserInputService.InputChanged, function(i)
+		if not miniFrom or i.UserInputType ~= Enum.UserInputType.MouseMovement then return end
+		local d = UserInputService:GetMouseLocation() - miniFrom
+		if d.Magnitude > 4 then miniMoved = true end
+		if not miniMoved then return end
+		local screen, half = Gui.AbsoluteSize, Mini.Size.X.Offset / 2
+		Mini.Position = UDim2.new(.5, math.clamp(miniPos.X.Offset + d.X, half - screen.X / 2, screen.X / 2 - half), 0, math.clamp(miniPos.Y.Offset + d.Y, 0, screen.Y - Mini.Size.Y.Offset))
+	end)
+	Vexx:Connect(UserInputService.InputEnded, function(i)
+		if i.UserInputType ~= Enum.UserInputType.MouseButton1 or not miniFrom then return end
+		miniFrom = nil
+		if not miniMoved then Win:Toggle(true) end
+	end)
+
 	-- Mostrar / ocultar
 	function Win:Toggle(state)
 		if Win.Booting then return end
 		if state == nil then state = not Root.Visible end
 		local was = Root.Visible
 		Root.Visible = state
+		Mini.Visible = not state and cfg.MinimizeButton ~= false
 		if state then
 			if not was then playIn() end
 		else
@@ -1963,7 +2441,7 @@ function Vexx:CreateWindow(cfg)
 	end
 	function Win:Destroy() Vexx:Unload() end
 
-	WinButton("minus", 38, "Hover", function() Win:Toggle(false) end)
+	Vexx:Tooltip(WinButton("minus", 38, "Hover", function() Win:Toggle(false) end), "Minimizar")
 	WinButton("close", 8, "Danger", function()
 		Win:Dialog({Title = "Cerrar interfaz", Content = "Se descargará la interfaz por completo. ¿Continuar?", Buttons = {
 			{Title = "Cancelar"}, {Title = "Cerrar", Primary = true, Callback = function() Vexx:Unload() end},
@@ -1987,10 +2465,10 @@ function Vexx:CreateWindow(cfg)
 		if dragStart then
 			local d = (m - dragStart) / sc
 			local screen = Gui.AbsoluteSize
-			Root.Position = UDim2.fromOffset(math.clamp(startPos.X.Offset + d.X, -Root.Size.X.Offset + 80, screen.X / sc - 80), math.clamp(startPos.Y.Offset + d.Y, 0, screen.Y / sc - 40))
+			Root.Position = UDim2.fromOffset(math.floor(math.clamp(startPos.X.Offset + d.X, -Root.Size.X.Offset + 80, screen.X / sc - 80)), math.floor(math.clamp(startPos.Y.Offset + d.Y, 0, screen.Y / sc - 40)))
 		elseif resizeStart then
 			local d = (m - resizeStart) / sc
-			Root.Size = UDim2.fromOffset(math.clamp(startSize.X.Offset + d.X, MinW, 1100), math.clamp(startSize.Y.Offset + d.Y, MinH, 800))
+			Root.Size = UDim2.fromOffset(2 * math.floor(math.clamp(startSize.X.Offset + d.X, MinW, 1100) / 2), 2 * math.floor(math.clamp(startSize.Y.Offset + d.Y, MinH, 800) / 2))
 		end
 	end)
 	Vexx:Connect(UserInputService.InputEnded, function(i)
@@ -2004,7 +2482,7 @@ function Vexx:CreateWindow(cfg)
 		local sScale = New("UIScale", {Parent = splash, Scale = .92})
 		New("ImageLabel", {Parent = splash, BackgroundTransparency = 1, Position = UDim2.fromOffset(-20, -14), Size = UDim2.new(1, 40, 1, 40), Image = "rbxassetid://6014261993", ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = .5, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450), ZIndex = 0})
 		local sCard = Box("Background", {Parent = splash, Size = UDim2.fromScale(1, 1)})
-		Corner(sCard, 12); Stroke(sCard, "Stroke")
+		Corner(sCard, 10); Stroke(sCard, "Stroke")
 		local sTile = Box("Accent", {Parent = sCard, Position = UDim2.fromOffset(18, 16), Size = UDim2.fromOffset(40, 40)})
 		Corner(sTile, 10)
 		MakeIcon(sTile, cfg.Icon or "bolt", 20, nil, "OnAccent")
@@ -2032,36 +2510,9 @@ function Vexx:CreateWindow(cfg)
 
 	function Win:AddHomeTab(hc)
 		hc = hc or {}
-		local tab = self:AddTab({Title = hc.Title or "Inicio", Icon = "home", Description = hc.Description or "Resumen de tu sesión"})
+		local tab = self:AddTab({Title = hc.Title or "Inicio", Icon = "home"})
 		self.HomeTab = tab
-		tab:AddHero()
-		local grid = tab:AddStatGrid({
-			{Key = "fps", Icon = "activity", Title = "FPS", Value = "--"},
-			{Key = "ping", Icon = "wifi", Title = "Ping", Value = "--"},
-			{Key = "players", Icon = "users", Title = "Jugadores", Value = "--"},
-			{Key = "session", Icon = "clock", Title = "Sesión", Value = "--"},
-			{Key = "mem", Icon = "chip", Title = "Memoria", Value = "--"},
-			{Key = "game", Icon = "game", Title = "Juego", Value = "..."},
-			{Key = "server", Icon = "globe", Title = "Servidor", Value = "--"},
-			{Key = "age", Icon = "user", Title = "Cuenta", Value = "--"},
-		}, 4)
-		local lp2 = Players.LocalPlayer
-		local t0 = os.clock()
-		grid:Set("age", lp2.AccountAge .. " días")
-		grid:Set("server", #game.JobId > 0 and game.JobId:sub(1, 8) or "local")
-		task.spawn(function()
-			local ok, info = pcall(function() return cloneref(game:GetService("MarketplaceService")):GetProductInfo(game.PlaceId) end)
-			grid:Set("game", ok and info and info.Name or game.Name)
-		end)
-		table.insert(ClockFns, function()
-			grid:Set("fps", Vexx.FPS)
-			grid:Set("ping", Vexx.Ping .. " ms")
-			grid:Set("players", #Players:GetPlayers() .. "/" .. Players.MaxPlayers)
-			local e = math.floor(os.clock() - t0)
-			grid:Set("session", string.format("%02d:%02d:%02d", e // 3600, (e % 3600) // 60, e % 60))
-			local ok, mb = pcall(function() return Stats:GetTotalMemoryUsageMb() end)
-			grid:Set("mem", ok and (math.floor(mb) .. " MB") or "--")
-		end)
+		Vexx._BuildHome(tab, hc)
 		return tab
 	end
 
@@ -2082,7 +2533,10 @@ function Vexx:CreateWindow(cfg)
 			Vexx:AddCommand("Tema", "Cambiar a " .. n, function() local o = Vexx.Options.VexxTheme; if o then o:SetValue(n) end end)
 		end
 
+		ui:AddToggle("VexxActiveList", {Icon = "list", Title = "Lista de activos", Description = "Muestra en pantalla las funciones encendidas", Default = false, Callback = function(v) Vexx:SetActiveList(v) end})
+
 		local it = tab:AddSection("Interfaz", {Icon = "layout"})
+		it:AddKeybind("VexxPanicKey", {Icon = "shield", Title = "Tecla de pánico", Description = "Apaga todo; repite para restaurar", Default = "End", Mode = "Press", LockMode = true, Callback = function() Vexx:Panic() end})
 		it:AddKeybind("VexxMenuKey", {Icon = "keyboard", Title = "Tecla del menú", Description = "Mostrar / ocultar", Default = Vexx.MenuKeyDefault, Mode = "Press", LockMode = true, Callback = function() Win:Toggle() end})
 
 		local cs = tab:AddSection("Configuraciones", {Icon = "folder"})
@@ -2137,6 +2591,7 @@ end
 function Vexx:Unload()
 	if self.Unloaded then return end
 	self.Unloaded = true
+	pcall(function() self:_shutdown() end)
 	for _, c in ipairs(self.Connections) do pcall(function() c:Disconnect() end) end
 	self.Connections = {}
 	pcall(function() self:ClosePopup() end)
@@ -2144,5 +2599,154 @@ function Vexx:Unload()
 	pcall(function() Gui:Destroy() end)
 	if genv.VexxUI == self then genv.VexxUI = nil end
 end
+
+--// ============================================================================
+--//                              EJEMPLO DE USO
+--//     (borra desde aquí hasta "return Vexx" si solo quieres la librería)
+--// ============================================================================
+local lp = Players.LocalPlayer
+local console
+local function log(t, l) if console then console:Log(t, l) end end
+local function hum() local c = lp.Character; return c and c:FindFirstChildOfClass("Humanoid") end
+
+local Window = Vexx:CreateWindow({
+	Title = "Vexx", SubTitle = "v" .. Vexx.Version, Icon = "bolt", Size = Vector2.new(900, 600), TabWidth = 172,
+	Theme = "Original", MenuKey = Enum.KeyCode.RightControl,
+})
+
+Window:AddHomeTab({Discord = nil}) -- pon tu código de invitación: {Discord = "abc123"}
+Window:AddTabHeader("Funciones")
+
+--// ---------------- JUGADOR ----------------
+task.wait() -- reparte la carga
+local Player = Window:AddTab({Title = "Jugador", Icon = "user", Description = "Movimiento y utilidades del personaje"})
+local mv = Player:AddSection("Movimiento", {Icon = "move"})
+local speedOn, speedVal, jumpOn, jumpVal, infJump, afk = false, 50, false, 100, false, true
+
+local speedT = mv:AddToggle("SpeedOn", {Icon = "bolt", Title = "Velocidad", Description = "Sobrescribe WalkSpeed mientras esté activo", Tooltip = "Tiene un atajo de teclado a la derecha", Callback = function(v)
+	speedOn = v
+	if not v then local h = hum(); if h then h.WalkSpeed = 16 end end
+	log("Velocidad " .. (v and "activada" or "desactivada"), v and "success" or "info")
+end})
+speedT:AddKeybind("SpeedKey", {Default = "X", Mode = "Toggle"})
+mv:AddSlider("SpeedVal", {Icon = "activity", Title = "Valor de velocidad", Min = 16, Max = 200, Default = 50, Callback = function(v) speedVal = v end})
+
+local jumpT = mv:AddToggle("JumpOn", {Icon = "upload", Title = "Salto", Description = "Sobrescribe JumpPower mientras esté activo", Callback = function(v)
+	jumpOn = v
+	if not v then local h = hum(); if h then h.UseJumpPower = true; h.JumpPower = 50 end end
+	log("Salto " .. (v and "activado" or "desactivado"), v and "success" or "info")
+end})
+jumpT:AddKeybind("JumpKey", {Default = "None", Mode = "Toggle"})
+mv:AddSlider("JumpVal", {Icon = "activity", Title = "Valor de salto", Min = 50, Max = 300, Default = 100, Callback = function(v) jumpVal = v end})
+mv:AddToggle("InfJump", {Icon = "chevron", Title = "Salto infinito", Description = "Permite saltar en el aire", Callback = function(v) infJump = v; log("Salto infinito: " .. tostring(v)) end})
+
+Vexx:Connect(RunService.Heartbeat, function()
+	local h = hum()
+	if not h then return end
+	if speedOn then h.WalkSpeed = speedVal end
+	if jumpOn then h.UseJumpPower = true; h.JumpPower = jumpVal end
+end)
+Vexx:Connect(UserInputService.JumpRequest, function()
+	local h = hum()
+	if infJump and h then h:ChangeState(Enum.HumanoidStateType.Jumping) end
+end)
+
+local ut = Player:AddSection("Utilidades", {Icon = "sliders"})
+ut:AddToggle("AntiAFK", {Icon = "clock", Title = "Anti-AFK", PanicSafe = true, Description = "Evita la desconexión por inactividad", Default = true, Callback = function(v) afk = v end})
+local VU = Service("VirtualUser")
+Vexx:Connect(lp.Idled, function()
+	if afk then pcall(function() VU:CaptureController(); VU:ClickButton2(Vector2.new()) end) end
+end)
+ut:AddButton({Icon = "refresh", Title = "Reconectar", Description = "Vuelve a unirte a este mismo juego", ButtonText = "Reconectar", Callback = function()
+	Window:Dialog({Title = "Reconectar", Content = "Se intentará unirte de nuevo al juego actual.", Buttons = {
+		{Title = "Cancelar"},
+		{Title = "Reconectar", Primary = true, Callback = function() pcall(function() Service("TeleportService"):Teleport(game.PlaceId, lp) end) end},
+	}})
+end})
+
+--// ---------------- VISUAL ----------------
+task.wait() -- reparte la carga
+local Visual = Window:AddTab({Title = "Visual", Icon = "eye", Description = "Cámara e iluminación"})
+local cam = Visual:AddSection("Cámara", {Icon = "camera"})
+local fovOn, fovVal = false, 90
+cam:AddToggle("FovOn", {Icon = "camera", Title = "Campo de visión", Description = "Fuerza el FOV de la cámara", Callback = function(v)
+	fovOn = v
+	if not v and workspace.CurrentCamera then workspace.CurrentCamera.FieldOfView = 70 end
+end})
+cam:AddSlider("FovVal", {Icon = "eye", Title = "Valor de FOV", Min = 40, Max = 120, Default = 90, Suffix = "°", Callback = function(v) fovVal = v end})
+Vexx:Connect(RunService.RenderStepped, function()
+	local c = workspace.CurrentCamera
+	if fovOn and c then c.FieldOfView = fovVal end
+end)
+
+local lit = Visual:AddSection("Iluminación", {Icon = "star"})
+local fb = {on = false, color = Color3.fromRGB(200, 200, 200)}
+local orig = {Brightness = Lighting.Brightness, ClockTime = Lighting.ClockTime, FogEnd = Lighting.FogEnd, GlobalShadows = Lighting.GlobalShadows, Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient}
+local function applyFB()
+	if fb.on then
+		Lighting.Brightness, Lighting.ClockTime, Lighting.FogEnd, Lighting.GlobalShadows = 2, 14, 1e5, false
+		Lighting.Ambient, Lighting.OutdoorAmbient = fb.color, fb.color
+	else
+		for k, v in pairs(orig) do Lighting[k] = v end
+	end
+end
+local fbT = lit:AddToggle("Fullbright", {Icon = "star", Title = "Fullbright", Description = "Ilumina todo el mapa. El selector de la derecha cambia el tono", Callback = function(v)
+	fb.on = v; applyFB(); log("Fullbright " .. (v and "activado" or "desactivado"))
+end})
+fbT:AddColorPicker("FullbrightColor", {Default = fb.color, Callback = function(c) fb.color = c; if fb.on then applyFB() end end})
+
+local tgSec = Visual:AddSection("Objetivo", {Icon = "target"})
+-- Selector de parte a targetear (clic en el avatar o dropdown). El callback recibe {Part, Size, Occluded, Visible, Split}.
+local targetPreview = tgSec:AddPreview("Target", {
+	Title = "Parte objetivo", Height = 240, DefaultPart = "Head", Default = .5,
+	DefaultOccluded = Color3.fromRGB(150, 255, 60), DefaultVisible = Color3.fromRGB(0, 205, 255),
+	Callback = function(s) log("Target Part: " .. tostring(s.Part)) end,
+})
+
+--// ---------------- COMPONENTES ----------------
+task.wait() -- reparte la carga
+local Comp = Window:AddTab({Title = "Componentes", Icon = "layout", Description = "Todos los elementos disponibles"})
+local c1 = Comp:AddSection("Botones y texto", {Icon = "list"})
+c1:AddParagraph({Icon = "info", Title = "Párrafo", Content = "Texto descriptivo con varias líneas. Úsalo para explicar secciones o avisos."})
+c1:AddButton({Icon = "bell", Title = "Notificación", Description = "Toast con icono y barra de progreso", ButtonText = "Probar", Callback = function()
+	Vexx:Notify({Title = "Vexx", Content = "Todo funciona correctamente.", Type = "success", Duration = 4})
+end})
+c1:AddButton({Icon = "alert", Title = "Diálogo", Description = "Ventana de confirmación", ButtonText = "Abrir", Callback = function()
+	Window:Dialog({Title = "Confirmación", Content = "¿Quieres continuar con la acción?", Buttons = {{Title = "Cancelar"}, {Title = "Continuar", Primary = true, Callback = function() log("Diálogo aceptado", "success") end}}})
+end})
+
+local c2 = Comp:AddSection("Selección", {Icon = "sliders"})
+c2:AddToggle("DemoToggle", {Icon = "bolt", Title = "Toggle simple", Description = "Interruptor con callback", Callback = function(v) log("DemoToggle: " .. tostring(v)) end})
+c2:AddDropdown("DemoDrop", {Icon = "shield", Title = "Dropdown", Values = {"Normal", "Agresivo", "Sigiloso"}, Default = "Normal", Callback = function(v) log("Modo: " .. tostring(v)) end})
+c2:AddDropdown("DemoMulti", {Icon = "target", Title = "Selección múltiple", Values = {"Jugadores", "NPCs", "Items", "Vehículos"}, Multi = true, Default = {"Jugadores"}, Callback = function(v) log("Multi: " .. HttpService:JSONEncode(v)) end})
+c2:AddSegmented("DemoSeg", {Icon = "flag", Title = "Prioridad", Values = {"Baja", "Media", "Alta"}, Default = "Media", Callback = function(v) log("Prioridad: " .. tostring(v)) end})
+c2:AddSlider("DemoSlider", {Icon = "activity", Title = "Slider", Description = "Arrastra o escribe el valor", Min = 0, Max = 100, Default = 40, Suffix = "%", Callback = function(v) log("Slider: " .. v) end})
+
+local c3 = Comp:AddSection("Entradas", {Icon = "keyboard"})
+c3:AddInput("DemoInput", {Icon = "code", Title = "Texto", Placeholder = "Escribe y pulsa Enter", Callback = function(t) log("Input: " .. t) end})
+c3:AddInput("DemoNum", {Icon = "chart", Title = "Número", Numeric = true, Default = "10", Callback = function(t) log("Número: " .. t) end})
+c3:AddInput("DemoNotes", {Icon = "list", Title = "Notas", Multiline = true, Height = 70, Placeholder = "Texto multilínea…"})
+c3:AddKeybind("DemoKey", {Icon = "keyboard", Title = "Atajo", Description = "Clic: asignar · Clic derecho: cambiar modo", Default = "F", Mode = "Toggle", Callback = function(st) log("Keybind: " .. tostring(st)) end})
+
+local c4 = Comp:AddSection("Colores y estado", {Icon = "palette"})
+c4:AddColorPicker("DemoColor", {Icon = "palette", Title = "Color", Default = Color3.fromRGB(96, 165, 250), Callback = function(c) log("Color: " .. Hex(c)) end})
+c4:AddColorPicker("DemoColorA", {Icon = "brush", Title = "Color con alpha", Description = "Slider de transparencia y modo arcoíris", Default = Color3.fromRGB(255, 80, 120), Transparency = 0})
+local prog = c4:AddProgress("DemoProgress", {Icon = "download", Title = "Progreso", Default = 0})
+c4:AddButton({Icon = "play", Title = "Simular progreso", ButtonText = "Iniciar", Callback = function()
+	task.spawn(function() for i = 0, 100, 5 do prog:SetValue(i); task.wait(.05) end end)
+end})
+
+Window:AddTabHeader("Sistema")
+task.wait() -- reparte la carga
+local Logs = Window:AddTab({Title = "Registro", Icon = "terminal", Description = "Consola interna"})
+console = Logs:AddConsole({Icon = "terminal", Title = "Consola", Description = "Log interno con niveles", Height = 220})
+console:Log("Vexx inicializado", "success")
+Logs:AddButton({Icon = "plus", Title = "Añadir línea", ButtonText = "Log", Callback = function() console:Log("Evento a las " .. os.date("%H:%M:%S")) end})
+
+Window:AddSettingsTab()
+Window:SelectTab(1)
+
+Vexx:LoadAutoload()
+Vexx:Notify({Title = "Vexx UI", Content = "Cargada. Tecla del menú: RightControl · Paleta: LCtrl+K", Type = "info", Duration = 5})
 
 return Vexx
