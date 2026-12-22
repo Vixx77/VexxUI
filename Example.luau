@@ -4,9 +4,10 @@ local Window = Vexx:CreateWindow({
 	Title = "Vexx Example",
 	SubTitle = "v" .. Vexx.Version,
 	Icon = "bolt",
-	Theme = "Original",
-	MenuKey = Enum.KeyCode.Insert,
+	Theme = "Original", -- también "Dark", "Darker", "Aqua", "Rose"
+	MinimizeKey = Enum.KeyCode.Insert, -- o MenuKey
 	Size = Vector2.new(900, 600),
+	Acrylic = false, -- true activa el difuminado (consume más GPU)
 })
 
 local function log(name)
@@ -28,16 +29,17 @@ Basic:AddButton({
 	ButtonText = "Probar",
 	Tooltip = "Muestra una notificación",
 	Callback = function()
-		Vexx:Notify({ Title = "OK", Content = "Botón pulsado", Type = "success" })
+		Vexx:Notify({ Title = "OK", Content = "Botón pulsado", SubContent = "Texto secundario", Type = "success" })
 	end,
 })
 
-local Toggle = Basic:AddToggle("DemoToggle", { Title = "Toggle con extras", Callback = log("toggle") })
-Toggle:AddKeybind("DemoToggleKey", { Default = "E", Mode = "Toggle" })
+local Toggle = Basic:AddToggle("DemoToggle", { Title = "Toggle con extras" })
+Toggle:OnChanged(log("toggle")) -- se ejecuta también al registrarlo
+Toggle:AddKeybind("DemoToggleKey", { Default = "MouseMiddle", Mode = "Toggle" })
 Toggle:AddColorPicker("DemoToggleColor", { Default = Color3.fromRGB(0, 205, 255), Callback = log("color") })
 
 Basic:AddToggle("DemoSafe", { Title = "Toggle protegido", Description = "La tecla de pánico no lo apaga", PanicSafe = true, Callback = log("safe") })
-Basic:AddSlider("DemoSlider", { Title = "Slider", Min = 0, Max = 100, Default = 50, Suffix = "%", Callback = log("slider") })
+Basic:AddSlider("DemoSlider", { Title = "Slider", Min = 0, Max = 100, Default = 50, Rounding = 1, Suffix = "%", Callback = log("slider") })
 Basic:AddDropdown("DemoDropdown", { Title = "Dropdown", Values = { "Uno", "Dos", "Tres" }, Default = "Uno", Callback = log("dropdown") })
 Basic:AddDropdown("DemoMulti", {
 	Title = "Dropdown múltiple",
@@ -48,14 +50,30 @@ Basic:AddDropdown("DemoMulti", {
 		for name in pairs(selected) do print("[Vexx] multi", name) end
 	end,
 })
-Basic:AddSegmented("DemoSegmented", { Title = "Segmented", Values = { "Legit", "Normal", "Rage" }, Default = "Legit", Callback = log("segmented") })
+Basic:AddSegmented("DemoSegmented", { Title = "Segmented", Values = { "Bajo", "Medio", "Alto" }, Default = "Bajo", Callback = log("segmented") })
 
 local Entry = Main:AddSection("Entrada", { Icon = "keyboard" })
-Entry:AddInput("DemoInput", { Title = "Input", Placeholder = "Escribe algo", Callback = log("input") })
-Entry:AddInput("DemoNumber", { Title = "Input numérico", Numeric = true, MaxLength = 6, Callback = log("number") })
+Entry:AddInput("DemoInput", { Title = "Input", Placeholder = "Escribe y pulsa Enter", Callback = log("input") })
+Entry:AddInput("DemoNumber", { Title = "Input numérico", Numeric = true, MaxLength = 6, Finished = false, Callback = log("number") })
 Entry:AddInput("DemoNotes", { Title = "Input multilínea", Multiline = true, Height = 70 })
-Entry:AddKeybind("DemoKeybind", { Title = "Keybind", Default = "F", Mode = "Hold", Callback = log("keybind") })
-Entry:AddColorPicker("DemoPicker", { Title = "ColorPicker", Default = Color3.fromRGB(255, 80, 80), Transparency = 0 })
+
+local Keybind = Entry:AddKeybind("DemoKeybind", {
+	Title = "Keybind (teclado o ratón)",
+	Default = "MouseRight", -- "F", "MouseLeft", "MouseRight", "MouseMiddle"
+	Mode = "Hold", -- "Toggle", "Hold", "Always"
+	Callback = log("keybind"),
+	ChangedCallback = log("nueva tecla"),
+})
+Keybind:OnClick(function() print("[Vexx] estado", Keybind:GetState()) end)
+
+local Picker = Entry:AddColorpicker("DemoPicker", { Title = "ColorPicker", Default = Color3.fromRGB(255, 80, 80), Transparency = 0 })
+Entry:AddButton({
+	Title = "Cambiar color y tecla por código",
+	Callback = function()
+		Picker:SetValueRGB(Color3.fromRGB(80, 200, 130), 0.25)
+		Keybind:SetValue("Q", "Toggle")
+	end,
+})
 
 ---------------- Visual ----------------
 local Visual = Window:AddTab({ Title = "Visual", Icon = "eye", Description = "Estadísticas, consola y preview" })
@@ -112,7 +130,19 @@ for _, kind in ipairs({ "info", "success", "warn", "error" }) do
 	})
 end
 
+Extra:AddButton({
+	Title = "Notificación persistente",
+	Description = "Se cierra sola por código a los 8 s",
+	Callback = function()
+		local note = Vexx:Notify({ Title = "Fija", Content = "Clic para cerrar", Duration = false })
+		task.delay(8, note.Close)
+	end,
+})
+Extra:AddToggle("DemoTransparent", { Title = "Ventana translúcida", Callback = function(v) Vexx:ToggleTransparency(v) end })
+Extra:AddButton({ Title = "Ocultar ventana", Callback = function() Window:Toggle(false) end })
+
 Vexx:AddCommand("Extras", "Saludar", function() Vexx:Notify("Hola") end)
+Vexx:OnUnload(function() print("[Vexx] interfaz descargada") end)
 Vexx:SetWatermark(true, "Vexx Example")
 
 ---------------- Ajustes (siempre al final) ----------------
