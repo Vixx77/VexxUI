@@ -1,438 +1,132 @@
 # Vexx UI
 
-Librería de interfaz en Luau para ejecutores de PC. Versión 2.2.0.
+Librería de interfaz en Luau para scripts de cliente en PC. Un solo archivo, con dashboard, temas en vivo, configuraciones guardables y paleta de comandos.
 
-## Carga
+**Versión:** 4.1.0
+
+## Características
+
+- Dashboard de inicio: perfil, estado del ejecutor, datos del servidor, FPS, ping, memoria y Discord
+- 16 temas con contraste ajustado automáticamente y color de acento personalizable
+- Paleta de comandos (`Ctrl izquierdo + K`)
+- Configuraciones guardables, con autocarga
+- Notificaciones, diálogos, tooltips y marca de agua
+- Ventana arrastrable, redimensionable y minimizable
+- Escala, transparencia y desenfoque ajustables
+- Iconos Lucide
+
+**Temas:** Original, Paper, Ink, Graphite, Obsidian, Midnight, Nord, Ocean, Forest, Mocha, Dracula, Amethyst, Crimson, Sakura, Arctic y Light.
+
+## Componentes
+
+| Método | Descripción |
+|---|---|
+| `AddSection` | Sección plegable |
+| `AddParagraph`, `AddLabel`, `AddDivider` | Texto y separadores |
+| `AddButton` | Botón |
+| `AddToggle` | Interruptor, admite keybind y selector de color |
+| `AddSlider` | Deslizador con entrada numérica |
+| `AddDropdown` | Lista simple o múltiple |
+| `AddSegmented` | Selector por segmentos |
+| `AddInput` | Texto, número o multilínea |
+| `AddKeybind` | Atajo de teclado con modos |
+| `AddColorPicker` | Color, transparencia y arcoíris |
+| `AddProgress` | Barra de progreso |
+| `AddConsole` | Consola de registro |
+| `AddStatGrid` | Rejilla de datos |
+| `AddPreview` | Vista previa 3D del avatar para elegir una parte del cuerpo |
+
+## Instalación
+
+El archivo incluye al final un **ejemplo de uso**, así que ejecutarlo tal cual abre la demo:
 
 ```lua
-local Vexx = loadstring(game:HttpGet("https://raw.githubusercontent.com/Vixx77/VexxUI/main/Vexx_UI.luau"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/USUARIO/REPO/main/Vexx.luau"))()
 ```
 
-## Inicio rápido
+Para usarlo como librería, borra desde el bloque `EJEMPLO DE USO` hasta antes de `return Vexx`.
+
+## Uso básico (como librería)
 
 ```lua
-local Window = Vexx:CreateWindow({
-    Title = "Mi Hub",
-    SubTitle = "v1.0",
-    MenuKey = Enum.KeyCode.Insert,
-})
+local Vexx = loadstring(game:HttpGet("https://raw.githubusercontent.com/USUARIO/REPO/main/Vexx.luau"))()
 
-local Tab = Window:AddTab({ Title = "Main", Icon = "home" })
-
-Tab:AddButton({
-    Title = "Hola",
-    Callback = function()
-        Vexx:Notify({ Title = "OK", Content = "Funciona", Type = "success" })
-    end,
-})
-
-Window:AddSettingsTab() -- activa la tecla del menú
-Vexx:LoadAutoload()     -- llamar al final, con todos los elementos creados
-```
-
-> `MenuKey` solo funciona si llamas a `Window:AddSettingsTab()`.
-
----
-
-## Ventana
-
-```lua
 local Window = Vexx:CreateWindow({
     Title = "Mi Hub",
     SubTitle = "v1.0",
     Icon = "bolt",
-    Theme = "Graphite",          -- Graphite, Obsidian, Midnight, Forest, Mocha, Light
-    MenuKey = Enum.KeyCode.Insert,
-    Size = Vector2.new(700, 480),
-    TabWidth = 172,
-    Intro = true,
-    IntroTime = 1.1,
-})
-```
-
-### Pestañas
-
-```lua
-Window:AddTabHeader("General")
-
-local Tab = Window:AddTab({ Title = "Main", Icon = "home", Description = "Funciones principales" })
-local Home = Window:AddHomeTab({ Title = "Inicio" })  -- perfil y estadísticas
-local Settings = Window:AddSettingsTab()              -- temas, configs y tecla
-
-Window:SelectTab(Tab)  -- también acepta un índice: Window:SelectTab(1)
-Tab:Select()
-```
-
-### Control de la ventana
-
-```lua
-Window:Toggle()          -- alterna
-Window:Toggle(false)     -- oculta (se ignora durante la intro)
-Window:SetTitle("Nuevo título", "subtítulo")
-Window:Notify({ Content = "Desde la ventana" })
-Window.Palette.Open()    -- paleta de comandos (Ctrl izquierdo + K)
-Window:Destroy()         -- descarga toda la librería
-```
-
-### Diálogo
-
-```lua
-Window:Dialog({
-    Title = "Confirmar",
-    Content = "¿Seguro que quieres continuar?",
-    Buttons = {
-        { Title = "Cancelar" },
-        { Title = "Aceptar", Primary = true, Callback = function() print("ok") end },
-    },
-})
-```
-
----
-
-## Elementos
-
-Todos se crean sobre una pestaña o una sección. La mayoría acepta `Title`, `Description`, `Icon` y `Tooltip`.
-El primer argumento (`"id"`) registra el valor en `Vexx.Flags` y `Vexx.Options`, y permite guardarlo en configs.
-
-### Sección
-
-```lua
-local Section = Tab:AddSection("Combate", { Icon = "sword", Collapsed = false })
-Section:AddLabel("Dentro de la sección")
-Section:SetCollapsed(true)
-```
-
-### Label, Paragraph y Divider
-
-```lua
-Tab:AddLabel("Texto simple")
-Tab:AddParagraph({ Title = "Aviso", Description = "Texto largo de explicación.", Icon = "info" })
-Tab:AddDivider()
-```
-
-### Button
-
-```lua
-local Button = Tab:AddButton({
-    Title = "Acción",
-    ButtonText = "Ejecutar",
-    ButtonWidth = 84,
-    Callback = function() print("clic") end,
+    Size = Vector2.new(900, 600),
+    Theme = "Original",
+    MenuKey = Enum.KeyCode.RightControl,
 })
 
-Button:SetButtonText("Otra vez")
-Button:Fire()
-```
+Window:AddHomeTab({ Discord = nil }) -- código de invitación, ej. "abc123"
 
-### Toggle
+local Main = Window:AddTab({ Title = "Principal", Icon = "user", Description = "Opciones" })
+local Section = Main:AddSection("General", { Icon = "sliders" })
 
-```lua
-local Toggle = Tab:AddToggle("AutoFarm", {
-    Title = "Auto Farm",
+Section:AddToggle("MiToggle", {
+    Title = "Activar",
     Default = false,
-    Callback = function(state) print(state) end,
+    Callback = function(v) print(v) end,
 })
 
-Toggle:SetValue(true)
-Toggle:SetValue(false, true) -- true = sin disparar el callback
-```
-
-### Toggle con extras en la misma fila
-
-```lua
-local Esp = Tab:AddToggle("Esp", { Title = "ESP" })
-
-Esp:AddKeybind("EspKey", { Default = "E", Mode = "Toggle" })
-Esp:AddColorPicker("EspColor", {
-    Default = Color3.fromRGB(0, 205, 255),
-    Callback = function(color) print(color) end,
-})
-```
-
-### Slider
-
-```lua
-local Slider = Tab:AddSlider("Speed", {
-    Title = "Velocidad",
-    Min = 16,
-    Max = 200,
-    Default = 16,
-    Step = 1,        -- o Rounding = 2 para decimales
-    Suffix = " st",
-    Callback = function(value) print(value) end,
+Section:AddSlider("MiSlider", {
+    Title = "Valor",
+    Min = 0, Max = 100, Default = 50,
+    Callback = function(v) print(v) end,
 })
 
-Slider:SetValue(50)
-```
-
-### Dropdown
-
-```lua
-local Dropdown = Tab:AddDropdown("Weapon", {
-    Title = "Arma",
-    Values = { "Espada", "Arco", "Hacha" },
-    Default = "Espada",
-    AllowNull = false,
-    Searchable = true,  -- el buscador aparece con más de 8 opciones
-    Callback = function(value) print(value) end,
-})
-
-Dropdown:SetValue("Arco")
-Dropdown:SetValues({ "Lanza", "Daga" })
-```
-
-### Dropdown múltiple
-
-```lua
-Tab:AddDropdown("Targets", {
-    Title = "Objetivos",
-    Values = { "NPC", "Jugadores", "Bosses" },
-    Default = { "NPC" },
-    Multi = true,
-    Callback = function(selected)
-        for name in pairs(selected) do print(name) end
-    end,
-})
-```
-
-### Input
-
-```lua
-local Input = Tab:AddInput("Nick", {
-    Title = "Nombre",
-    Placeholder = "Escribe aquí",
-    Default = "",
-    Numeric = false,
-    MaxLength = 20,
-    Finished = true,  -- false = callback en cada tecla
-    Callback = function(text, enterPressed) print(text, enterPressed) end,
-})
-
-Input:SetValue("Victor")
-```
-
-### Input multilínea
-
-```lua
-Tab:AddInput("Notes", { Title = "Notas", Multiline = true, Height = 80 })
-```
-
-### Keybind
-
-```lua
-local Keybind = Tab:AddKeybind("Fly", {
-    Title = "Volar",
-    Default = "F",     -- nombre del KeyCode, o "None"
-    Mode = "Toggle",   -- Toggle, Hold, Press, Always
-    LockMode = false,  -- true = el clic derecho no cambia el modo
-    Callback = function(state) print(state) end,
-})
-
-Keybind:SetValue("G")
-Keybind:SetMode("Hold")
-print(Keybind:GetState())
-```
-
-### ColorPicker
-
-```lua
-local Picker = Tab:AddColorPicker("Fov", {
-    Title = "Color FOV",
-    Default = Color3.fromRGB(255, 80, 80),
-    Transparency = 0,  -- omitir para no mostrar la barra alfa
-    RainbowSpeed = 0.25,
-    Callback = function(color, transparency) print(color, transparency) end,
-})
-
-Picker:SetValue(Color3.new(0, 1, 0))
-Picker:SetRainbow(true) -- el callback se dispara cada frame
-```
-
-### Segmented
-
-```lua
-local Mode = Tab:AddSegmented("Mode", {
-    Title = "Modo",
-    Values = { "Legit", "Normal", "Rage" },
-    Default = "Legit",
-    Callback = function(value) print(value) end,
-})
-
-Mode:SetValue("Rage")
-```
-
-### Progress
-
-```lua
-local Progress = Tab:AddProgress("Load", { Title = "Progreso", Min = 0, Max = 100, Default = 0 })
-Progress:SetValue(75)
-```
-
-### Console
-
-```lua
-local Console = Tab:AddConsole({ Title = "Registro", Height = 140, MaxLines = 100 })
-
-Console:Log("Mensaje normal")
-Console:Log("Correcto", "success")
-Console:Log("Cuidado", "warn")
-Console:Log("Falló", "error")
-Console:Clear()
-```
-
-### StatGrid
-
-```lua
-local Grid = Tab:AddStatGrid({
-    { Key = "kills", Title = "Kills", Value = 0, Icon = "target" },
-    { Key = "coins", Title = "Monedas", Value = 0, Icon = "star" },
-}, 2) -- columnas
-
-Grid:Set("kills", 10)
-```
-
-### Hero (tarjeta de perfil)
-
-```lua
-Tab:AddHero()
-```
-
-### Preview / Target Part
-
-`AddTargetPreview` es un alias. Solo es la interfaz de selección: la lógica va en tu callback.
-
-```lua
-local Preview = Tab:AddPreview("Target", {
-    Title = "Vista previa",
-    Height = 240,
-    DefaultPart = "Head",
-    Default = 0.5,  -- tamaño
-    Min = 0,
-    Max = 5,
-    Step = 0.25,
-    DefaultOccluded = Color3.fromRGB(150, 255, 60),
-    DefaultVisible = Color3.fromRGB(0, 205, 255),
-    Split = true,
-    AutoRotate = true,
-    Callback = function(data)
-        print(data.Part, data.Size, data.Occluded, data.Visible, data.Split)
-    end,
-})
-
-Preview:SetPart("Head")
-Preview:Refresh()
-print(Preview:Get().Part)
-```
-
----
-
-## Métodos comunes de los elementos
-
-Aplican a los elementos con id, además de Button, Paragraph y Console.
-
-```lua
-Toggle:OnChanged(function(value) print(value) end)
-Toggle:SetTitle("Nuevo título")
-Toggle:SetDesc("Nueva descripción")
-Toggle:SetVisible(true)
-Toggle:SetEnabled(false)  -- bloquea el elemento
-Toggle:Track(game:GetService("RunService").Heartbeat:Connect(function() end))
-Toggle:Destroy()          -- desconecta también lo registrado con Track
-```
-
-### Leer valores
-
-```lua
-print(Vexx.Flags.Speed)
-Vexx.Options.Speed:SetValue(100)
-```
-
----
-
-## Notificaciones
-
-```lua
-Vexx:Notify("Texto rápido")
-
-Vexx:Notify({
-    Title = "Título",
-    Content = "Mensaje",
-    Type = "success",  -- info, success, warn, error
-    Duration = 4,
-    Icon = "bell",
-})
-```
-
-## Apariencia
-
-```lua
-Vexx:SetTheme("Midnight")
-Vexx:SetAccent(Color3.fromRGB(255, 120, 80))
-Vexx:SetTransparency(0.2)          -- 0 a 1
-Vexx:SetScale(1.1)
-Vexx:SetBlur(true)
-Vexx:SetWatermark(true, "Mi Hub")
-```
-
-## Configs
-
-Requiere funciones de archivos en el ejecutor (`writefile`, `readfile`, etc.).
-
-```lua
-Vexx:SaveConfig("legit")
-Vexx:LoadConfig("legit")
-Vexx:DeleteConfig("legit")
-print(table.concat(Vexx:ListConfigs(), ", "))
-
-Vexx:SetAutoload("legit")
-print(Vexx:GetAutoload())
+Window:AddSettingsTab()
+Window:SelectTab(1)
 Vexx:LoadAutoload()
-Vexx:SetAutoload(nil)
-
-local data = Vexx:Export()  -- tabla con los valores
-Vexx:Apply(data)
 ```
 
-Usa `NoSave = true` en un elemento para excluirlo, y `Vexx.ConfigFolder = "MiHub"` para cambiar la carpeta.
-
-## Comandos e iconos
+## API general
 
 ```lua
-Vexx:AddCommand("Utilidad", "Saludar", function() print("hola") end)
-
--- Icono propio, con coordenadas de 0 a 1: line, fill, rect, circle, dot
-Vexx:AddIcon("cruz", function(b)
-    b.line(0.5, 0.1, 0.5, 0.9)
-    b.line(0.1, 0.5, 0.9, 0.5)
-end)
-```
-
-También puedes usar un asset como icono: `Icon = "rbxassetid://ID"`.
-
-## Utilidades
-
-```lua
--- Conexión que se desconecta al descargar la librería
-Vexx:Connect(game:GetService("RunService").Heartbeat, function(dt) end)
-
--- Se ejecuta ahora y en cada cambio de tema
-Vexx:OnTheme(function() print(Vexx.Theme.Accent) end)
-
--- Sobre tus propios objetos de UI
-local frame = Instance.new("Frame")
-frame.Parent = Vexx.Gui
-Vexx:Bind(frame, { BackgroundColor3 = "Surface" })
-Vexx:Tooltip(frame, "Texto de ayuda")
-
-local popup = Vexx:OpenPopup(frame, 200, 100, function() print("cerrado") end)
-Vexx:ClosePopup()
-frame:Destroy()
-
-print(Vexx.Version, Vexx.FPS, Vexx.Ping)
-```
-
-## Descargar
-
-```lua
+Vexx:Notify({ Title = "Hola", Content = "Mensaje", Type = "success", Duration = 4 })
+Vexx:SetTheme("Ocean")
+Vexx:SetAccent(Color3.fromRGB(255, 100, 100))
+Vexx:SaveConfig("nombre")
+Vexx:LoadConfig("nombre")
+Vexx:SetAutoload("nombre")
 Vexx:Unload()
+
+Window:Dialog({ Title = "Confirmar", Content = "¿Continuar?", Buttons = {
+    { Title = "Cancelar" },
+    { Title = "Aceptar", Primary = true, Callback = function() end },
+} })
 ```
+
+## Controles
+
+| Tecla | Acción |
+|---|---|
+| `RightControl` | Mostrar u ocultar (configurable) |
+| `Ctrl izquierdo + K` | Paleta de comandos |
+| Clic derecho en un keybind | Cambiar modo |
+
+## Contenido de la demo
+
+- **Jugador:** velocidad, salto, salto infinito, anti-AFK y reconectar
+- **Visual:** FOV, fullbright y selector de parte del cuerpo
+- **Componentes:** muestra de los controles
+- **Registro:** consola interna
+- **Ajustes:** apariencia, interfaz y configuraciones
+
+## Requisitos
+
+- Ejecutor de PC con `loadstring` y `game:HttpGet`
+- Para guardar configuraciones: `writefile`, `readfile`, `isfolder`, `makefolder` y `listfiles` (carpeta `VexxUI`)
+- Opcionales: `gethui`, `setclipboard`, `request`
+
+Probado en Potassium. Otros ejecutores pueden variar.
+
+## Créditos
+
+- Iconos: [Lucide](https://lucide.dev), mediante [latte-soft/lucide-roblox](https://github.com/latte-soft/lucide-roblox)
+
+## Aviso
+
+Usar ejecutores incumple los Términos de Uso de Roblox y puede acarrear sanciones en tu cuenta. Úsalo bajo tu responsabilidad.
