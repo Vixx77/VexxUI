@@ -1,19 +1,20 @@
--- Vexx UI: ejemplo completo
 local Vexx = loadstring(game:HttpGet("https://raw.githubusercontent.com/Vixx77/VexxUI/main/Vexx_UI.luau"))()
 
 local Window = Vexx:CreateWindow({
 	Title = "Vexx Example",
-	SubTitle = "demo",
-	Theme = "Graphite",
+	SubTitle = "v" .. Vexx.Version,
+	Icon = "bolt",
+	Theme = "Original",
 	MenuKey = Enum.KeyCode.Insert,
+	Size = Vector2.new(900, 600),
 })
 
 local function log(name)
 	return function(...) print("[Vexx]", name, ...) end
 end
 
+Window:AddHomeTab({ Discord = nil }) -- código de invitación, ej. "abc123"
 Window:AddTabHeader("General")
-Window:AddHomeTab()
 
 ---------------- Controles ----------------
 local Main = Window:AddTab({ Title = "Controles", Icon = "sliders", Description = "Elementos básicos" })
@@ -25,6 +26,7 @@ Basic:AddDivider()
 Basic:AddButton({
 	Title = "Button",
 	ButtonText = "Probar",
+	Tooltip = "Muestra una notificación",
 	Callback = function()
 		Vexx:Notify({ Title = "OK", Content = "Botón pulsado", Type = "success" })
 	end,
@@ -34,6 +36,7 @@ local Toggle = Basic:AddToggle("DemoToggle", { Title = "Toggle con extras", Call
 Toggle:AddKeybind("DemoToggleKey", { Default = "E", Mode = "Toggle" })
 Toggle:AddColorPicker("DemoToggleColor", { Default = Color3.fromRGB(0, 205, 255), Callback = log("color") })
 
+Basic:AddToggle("DemoSafe", { Title = "Toggle protegido", Description = "La tecla de pánico no lo apaga", PanicSafe = true, Callback = log("safe") })
 Basic:AddSlider("DemoSlider", { Title = "Slider", Min = 0, Max = 100, Default = 50, Suffix = "%", Callback = log("slider") })
 Basic:AddDropdown("DemoDropdown", { Title = "Dropdown", Values = { "Uno", "Dos", "Tres" }, Default = "Uno", Callback = log("dropdown") })
 Basic:AddDropdown("DemoMulti", {
@@ -45,7 +48,7 @@ Basic:AddDropdown("DemoMulti", {
 		for name in pairs(selected) do print("[Vexx] multi", name) end
 	end,
 })
-Basic:AddSegmented("DemoSegmented", { Title = "Segmented", Values = { "Legit", "Normal", "Rage" }, Callback = log("segmented") })
+Basic:AddSegmented("DemoSegmented", { Title = "Segmented", Values = { "Legit", "Normal", "Rage" }, Default = "Legit", Callback = log("segmented") })
 
 local Entry = Main:AddSection("Entrada", { Icon = "keyboard" })
 Entry:AddInput("DemoInput", { Title = "Input", Placeholder = "Escribe algo", Callback = log("input") })
@@ -114,4 +117,5 @@ Vexx:SetWatermark(true, "Vexx Example")
 
 ---------------- Ajustes (siempre al final) ----------------
 Window:AddSettingsTab() -- necesario para la tecla del menú
+Window:SelectTab(1)
 Vexx:LoadAutoload()
