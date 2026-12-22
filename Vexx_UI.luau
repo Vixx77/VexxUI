@@ -8,7 +8,7 @@ local Players, TweenService, UserInputService, RunService, HttpService, CoreGui,
 	Service("HttpService"), Service("CoreGui"), Service("Lighting"), Service("Stats")
 
 local Vexx = {
-	Version = "4.1.0", Flags = {}, Options = {}, Commands = {}, Connections = {},
+	Version = "4.2.0", Flags = {}, Options = {}, Commands = {}, Connections = {},
 	Theme = {}, ThemeName = "Original", Window = nil, Binding = false,
 	BlurEnabled = false, ScaleValue = 1, Transparency = 0, FPS = 0, Ping = 0,
 	ConfigFolder = "VexxUI",
@@ -111,7 +111,9 @@ function Vexx:_refresh()
 	end
 	for _, fn in ipairs(ThemeFns) do pcall(fn) end
 end
+local ThemeAlias = {Dark = "Graphite", Darker = "Obsidian", Aqua = "Ocean", Rose = "Sakura"}
 function Vexx:SetTheme(name)
+	name = ThemeAlias[name] or name
 	local preset = Themes[name]
 	if not preset then return false end
 	self.ThemeName = name
@@ -123,7 +125,13 @@ function Vexx:SetAccent(c)
 	self.Theme.Accent = c
 	local lum = 0.299 * c.R + 0.587 * c.G + 0.114 * c.B
 	self.Theme.OnAccent = lum > 0.6 and Color3.fromRGB(12, 12, 16) or Color3.new(1, 1, 1)
-	self:_refresh()
+	-- Agrupa repintados: arcoíris o arrastre ya no refrescan toda la UI en cada frame
+	if self._accentPending then return end
+	self._accentPending = true
+	task.delay(.05, function()
+		self._accentPending = false
+		if not self.Unloaded then self:_refresh() end
+	end)
 end
 Vexx:SetTheme("Original")
 
@@ -184,18 +192,27 @@ local function MousePos()
 	local m = UserInputService:GetMouseLocation()
 	return Vexx.Gui and (m + Vexx.Gui.AbsolutePosition) or m
 end
+-- Un solo bucle para todos los sliders/pickers: máximo una actualización por frame
+local activeDrag, lastDragPos
+Vexx:Connect(RunService.RenderStepped, function()
+	if not activeDrag then return end
+	local m = MousePos()
+	if m ~= lastDragPos then lastDragPos = m; activeDrag(m) end
+end)
+Vexx:Connect(UserInputService.InputEnded, function(i)
+	if i.UserInputType == Enum.UserInputType.MouseButton1 then activeDrag = nil end
+end)
 local function Draggable(handle, fn)
-	local dragging = false
-	local a = handle.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true; fn(MousePos()) end
+	local conn = handle.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 then
+			activeDrag, lastDragPos = fn, MousePos()
+			fn(lastDragPos)
+		end
 	end)
-	local b = Vexx:Connect(UserInputService.InputChanged, function(i)
-		if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then fn(MousePos()) end
-	end)
-	local c = Vexx:Connect(UserInputService.InputEnded, function(i)
-		if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
-	end)
-	return function() a:Disconnect(); b:Disconnect(); c:Disconnect() end
+	return function()
+		conn:Disconnect()
+		if activeDrag == fn then activeDrag = nil end
+	end
 end
 local function FadeOut(root, t)
 	local list = root:GetDescendants()
@@ -579,7 +596,7 @@ function Vexx:Notify(cfg)
 	if type(cfg) == "string" then cfg = {Content = cfg} end
 	cfg = cfg or {}
 	local color = ({info = self.Theme.Accent, success = self.Theme.Success, warn = self.Theme.Warning, error = self.Theme.Danger})[cfg.Type or "info"] or self.Theme.Accent
-	local dur = cfg.Duration or 4
+	local dur = type(cfg.Duration) == "number" and cfg.Duration or 4
 	notifN += 1
 	local wrap = Frame({Parent = NotifHolder, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = notifN})
 	local toast = New("TextButton", {Parent = wrap, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(320, 0), Text = "", AutoButtonColor = false, BorderSizePixel = 0, ClipsDescendants = true})
@@ -598,7 +615,11 @@ function Vexx:Notify(cfg)
 	if cfg.Content then
 		Label({Parent = content, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = cfg.Content, TextSize = 12, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, LayoutOrder = 2}, "SubText")
 	end
-	local bar = Frame({Parent = toast, Position = UDim2.new(0, 0, 1, -2), Size = UDim2.new(1, 0, 0, 2), BackgroundTransparency = .5, BackgroundColor3 = color})
+	if cfg.SubContent then
+		Label({Parent = content, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = cfg.SubContent, TextSize = 11, TextWrapped = true, LayoutOrder = 3}, "SubText")
+	end
+	local persistent = cfg.Duration == false
+	local bar = Frame({Visible = not persistent, Parent = toast, Position = UDim2.new(0, 0, 1, -2), Size = UDim2.new(1, 0, 0, 2), BackgroundTransparency = .5, BackgroundColor3 = color})
 	Tween(toast, .3, {Position = UDim2.fromOffset(0, 0)}, Enum.EasingStyle.Quint)
 	Tween(bar, dur, {Size = UDim2.new(0, 0, 0, 2)}, Enum.EasingStyle.Linear)
 	local dead = false
@@ -609,7 +630,8 @@ function Vexx:Notify(cfg)
 		task.delay(.25, function() wrap:Destroy() end)
 	end
 	toast.MouseButton1Click:Connect(dismiss)
-	task.delay(dur, dismiss)
+	if not persistent then task.delay(dur, dismiss) end
+	return {Close = dismiss}
 end
 
 --// ================================ COMANDOS ================================
@@ -625,7 +647,11 @@ end
 --// ================================ ELEMENTOS ================================
 local Element = {}
 Element.__index = Element
-function Element:OnChanged(fn) table.insert(self._cb, fn); return self end
+function Element:OnChanged(fn)
+	table.insert(self._cb, fn)
+	if self.Value ~= nil then task.spawn(fn, self.Value) end
+	return self
+end
 function Element:_fire(...)
 	if self.Config.Callback then task.spawn(self.Config.Callback, ...) end
 	for _, fn in ipairs(self._cb) do task.spawn(fn, ...) end
@@ -821,6 +847,7 @@ function Container:AddToggle(id, cfg)
 		local ao, ord = attach("Keybind", kid, kcfg, 52)
 		return BuildKeybind(ao, kcfg, o.Body, 52, ord)
 	end
+	function o:AddColorpicker(cid, ccfg) return self:AddColorPicker(cid, ccfg) end
 	function o:AddColorPicker(cid, ccfg)
 		cid, ccfg = Args(cid, ccfg)
 		local ao, ord = attach("ColorPicker", cid, ccfg, 30)
@@ -856,7 +883,7 @@ function Container:AddSlider(id, cfg)
 	local knob = Box("Text", {Parent = track, AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(0, .5), Size = UDim2.fromOffset(10, 10), ZIndex = 2}); Corner(knob, 5)
 	local function render()
 		local a = (o.Value - min) / math.max(max - min, 1e-9)
-		fill.Size = UDim2.fromScale(a, 1); knob.Position = UDim2.fromScale(a, .5)
+		Tween(fill, .07, {Size = UDim2.fromScale(a, 1)}); Tween(knob, .07, {Position = UDim2.fromScale(a, .5)})
 		box.Text = tostring(o.Value) .. suffix
 	end
 	function o:SetValue(v, silent)
@@ -1040,24 +1067,62 @@ function Container:AddInput(id, cfg)
 	return o
 end
 
--- Keybind
+-- Keybind (teclado y ratón)
+local MouseNames = {[Enum.UserInputType.MouseButton1] = "MouseLeft", [Enum.UserInputType.MouseButton2] = "MouseRight", [Enum.UserInputType.MouseButton3] = "MouseMiddle"}
+local KeyAlias = {MB1 = "MouseLeft", MB2 = "MouseRight", MB3 = "MouseMiddle", MouseButton1 = "MouseLeft", MouseButton2 = "MouseRight", MouseButton3 = "MouseMiddle"}
+local KeyShort = {MouseLeft = "Clic Izq", MouseRight = "Clic Der", MouseMiddle = "Rueda", None = "None"}
+
+local function KeyName(k)
+	if typeof(k) == "EnumItem" then k = k.Name end
+	k = k or "None"
+	return KeyAlias[k] or k
+end
+local function InputName(i)
+	if i.UserInputType == Enum.UserInputType.Keyboard then return i.KeyCode.Name end
+	return MouseNames[i.UserInputType]
+end
+local function OverMenu()
+	local root = Vexx.Window and Vexx.Window.Root
+	if not root or not root.Visible then return false end
+	local m, p, z = MousePos(), root.AbsolutePosition, root.AbsoluteSize
+	return m.X >= p.X and m.X <= p.X + z.X and m.Y >= p.Y and m.Y <= p.Y + z.Y
+end
+
 function BuildKeybind(o, cfg, parent, width, order)
-	SetFlag(o, cfg.Default or "None")
+	SetFlag(o, KeyName(cfg.Default))
 	o.Mode, o.State = cfg.Mode or "Toggle", false
+	local clickFns, changeFns = {}, {}
 	local compact = width < 90
 	local btn = New("TextButton", {Parent = parent, Size = UDim2.fromOffset(width, compact and 20 or 26), LayoutOrder = order or 2, AutoButtonColor = false, BorderSizePixel = 0, BackgroundTransparency = 0, Font = FontMed, TextSize = 12, Text = ""})
 	Vexx:Bind(btn, {BackgroundColor3 = "Elevated", TextColor3 = "Text"}); Corner(btn, 6); Stroke(btn, "Stroke")
-	if o.Addon then o.Control = btn; Vexx:Tooltip(btn, "Clic: asignar tecla · Clic derecho: cambiar modo") end
+	if o.Addon then o.Control = btn; Vexx:Tooltip(btn, "Clic: asignar tecla o botón del ratón · Clic derecho: cambiar modo") end
 	local function display()
-		local k = o.Value:gsub("Control", "Ctrl"):gsub("Left", "L"):gsub("Right", "R")
+		local k = KeyShort[o.Value] or o.Value:gsub("Control", "Ctrl"):gsub("Left", "L"):gsub("Right", "R")
 		btn.Text = (o.Mode == "Press" or compact) and k or (o.Mode:sub(1, 1) .. " · " .. k)
+	end
+	local function fire(st)
+		if cfg.Callback then task.spawn(cfg.Callback, st) end
+		for _, fn in ipairs(clickFns) do task.spawn(fn, st) end
 	end
 	local function setState(st)
 		if o.Target then o.Target:SetValue(st) end
 		if o.State == st then return end
-		o.State = st; o:_fire(st)
+		o.State = st; fire(st)
 	end
-	function o:SetValue(v) SetFlag(self, v or "None"); display() end
+	function o:OnClick(fn) table.insert(clickFns, fn); return self end
+	function o:OnChanged(fn) table.insert(changeFns, fn); task.spawn(fn, self.Value); return self end
+	function o:SetValue(key, mode)
+		key = KeyName(key)
+		if cfg.NoLeftClick and key == "MouseLeft" then display(); return end
+		local changed = key ~= self.Value
+		SetFlag(self, key)
+		if mode then self:SetMode(mode) end
+		display()
+		if changed then
+			if cfg.ChangedCallback then task.spawn(cfg.ChangedCallback, key) end
+			for _, fn in ipairs(changeFns) do task.spawn(fn, key) end
+		end
+	end
 	function o:SetMode(m)
 		self.Mode = m
 		if m == "Always" then setState(true) elseif self.State and m ~= "Hold" then setState(false) end
@@ -1070,37 +1135,43 @@ function BuildKeybind(o, cfg, parent, width, order)
 		btn.Text = "..."
 		local conn
 		conn = UserInputService.InputBegan:Connect(function(i)
-			if i.UserInputType ~= Enum.UserInputType.Keyboard then return end
+			local name = InputName(i)
+			if not name then return end
 			conn:Disconnect()
-			if i.KeyCode == Enum.KeyCode.Escape then
-			elseif i.KeyCode == Enum.KeyCode.Backspace then o:SetValue("None")
-			else o:SetValue(i.KeyCode.Name) end
+			if name == "Backspace" then o:SetValue("None")
+			elseif name ~= "Escape" then o:SetValue(name) end
 			display()
-			task.delay(.1, function() Vexx.Binding = false end)
+			-- Espera a soltar para que el mismo clic no reabra la captura
+			local up
+			up = UserInputService.InputEnded:Connect(function(e)
+				if InputName(e) ~= name then return end
+				up:Disconnect()
+				task.delay(.05, function() Vexx.Binding = false end)
+			end)
 		end)
 	end)
 	btn.MouseButton2Click:Connect(function()
-		if cfg.LockMode or not o.Enabled then return end
+		if Vexx.Binding or cfg.LockMode or not o.Enabled then return end
 		local modes = {"Toggle", "Hold", "Always"}
 		local idx = table.find(modes, o.Mode) or 0
 		o:SetMode(modes[idx % #modes + 1])
 	end)
 	o:Track(Vexx:Connect(UserInputService.InputBegan, function(i, gpe)
 		if Vexx.Binding or gpe or o.Value == "None" or not o.Enabled then return end
-		if i.UserInputType == Enum.UserInputType.Keyboard and i.KeyCode.Name == o.Value then
-			if o.Mode == "Toggle" then
-				local cur = o.State
-				if o.Target then cur = o.Target.Value end
-				setState(not cur)
-			elseif o.Mode == "Hold" then setState(true)
-			elseif o.Mode == "Press" then o:_fire(true) end
-		end
+		if InputName(i) ~= o.Value then return end
+		if MouseNames[i.UserInputType] and not cfg.NoLeftClick and OverMenu() then return end
+		if o.Mode == "Toggle" then
+			local cur = o.State
+			if o.Target then cur = o.Target.Value end
+			setState(not cur)
+		elseif o.Mode == "Hold" then setState(true)
+		elseif o.Mode == "Press" then fire(true) end
 	end))
 	o:Track(Vexx:Connect(UserInputService.InputEnded, function(i)
-		if o.Mode == "Hold" and i.UserInputType == Enum.UserInputType.Keyboard and i.KeyCode.Name == o.Value then setState(false) end
+		if o.Mode == "Hold" and o.State and InputName(i) == o.Value then setState(false) end
 	end))
 	o._save = function() return {key = o.Value, mode = o.Mode} end
-	o._load = function(d) if type(d) == "table" then o:SetValue(d.key); if d.mode then o:SetMode(d.mode) end end end
+	o._load = function(d) if type(d) == "table" then o:SetValue(d.key, d.mode) end end
 	if o.Mode == "Always" then o.State = true end
 	display()
 	return o
@@ -1137,8 +1208,14 @@ function BuildColorPicker(o, cfg, parent, order, sw, sh)
 		if b then if s < .5 then s = 1 end if v < .5 then v = 1 end end
 		if sync then sync() end
 	end
+	function o:SetValueRGB(c, t)
+		if t ~= nil then self.Transparency = t end
+		self:SetValue(c)
+	end
+	local lastHue = 0
 	o:Track(Vexx:Connect(RunService.RenderStepped, function()
-		if not o.Rainbow then return end
+		if not o.Rainbow or os.clock() - lastHue < 1 / 30 then return end
+		lastHue = os.clock()
 		h = (os.clock() * (cfg.RainbowSpeed or .25)) % 1
 		apply()
 	end))
@@ -1238,6 +1315,7 @@ function Container:AddColorPicker(id, cfg)
 	MakeRow(self, o, {ControlWidth = 40})
 	return BuildColorPicker(o, cfg, o.Body, 2)
 end
+Container.AddColorpicker = Container.AddColorPicker -- nombre que usa Fluent
 
 -- Segmented (selector con resalte deslizante)
 function Container:AddSegmented(id, cfg)
@@ -1676,7 +1754,12 @@ function Container:AddPreview(id, cfg)
 			if moved >= 5 then ang -= i.Delta.X * .012 end
 		end
 	end))
-	table.insert(conns, Vexx:Connect(RunService.RenderStepped, function(dt)
+	local frameAcc = 0
+	table.insert(conns, Vexx:Connect(RunService.RenderStepped, function(step)
+		frameAcc += step
+		if frameAcc < 1 / 30 then return end
+		local dt = frameAcc
+		frameAcc = 0
 		if destroyed or not camL or not IsShown(stage) then return end
 		if not pressing and cfg.AutoRotate ~= false then ang += dt * .45 end
 		aspect = math.max(stage.AbsoluteSize.X, 1) / math.max(stage.AbsoluteSize.Y, 1)
@@ -2030,7 +2113,7 @@ function Vexx._BuildHome(tab, hc)
 	local lastDraw = 0
 	Vexx:Connect(RunService.RenderStepped, function()
 		local t = os.clock()
-		if t - lastDraw >= 1 / 30 and tab.Page.Visible and Win.Root.Visible then lastDraw = t; draw(t) end
+		if t - lastDraw >= 1 / 20 and tab.Page.Visible and Win.Root.Visible then lastDraw = t; draw(t) end
 	end)
 
 	local caps = {{"loadstring", loadstring}, {"getgenv", getgenv}, {"gethui", gethui}, {"request", request or http_request},
@@ -2135,7 +2218,9 @@ function Vexx:CreateWindow(cfg)
 	local introTime = cfg.IntroTime or .35
 	local MinW, MinH = 780, 420
 	if cfg.Theme then Vexx:SetTheme(cfg.Theme) end
-	Vexx.MenuKeyDefault = cfg.MenuKey and cfg.MenuKey.Name or "RightControl"
+	local menuKey = cfg.MenuKey or cfg.MinimizeKey
+	Vexx.MenuKeyDefault = (typeof(menuKey) == "EnumItem" and menuKey.Name) or menuKey or "RightControl"
+	if cfg.Acrylic then Vexx:SetBlur(true) end
 	if cfg.Title then Vexx.WatermarkTitle = cfg.Title end
 	local vp = (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize) or Vector2.new(1280, 720)
 
@@ -2459,16 +2544,31 @@ function Vexx:CreateWindow(cfg)
 		Vexx:Bind(d, {BackgroundColor3 = "SubText"})
 	end
 	Grip.MouseButton1Down:Connect(function() resizeStart = UserInputService:GetMouseLocation(); startSize = Root.Size end)
-	Vexx:Connect(UserInputService.InputChanged, function(i)
-		if i.UserInputType ~= Enum.UserInputType.MouseMovement then return end
+	local posGoal, posNow, sizeGoal
+	local lastResize = 0
+	Vexx:Connect(RunService.RenderStepped, function(dt)
 		local m, sc = UserInputService:GetMouseLocation(), Scale.Scale
 		if dragStart then
 			local d = (m - dragStart) / sc
 			local screen = Gui.AbsoluteSize
-			Root.Position = UDim2.fromOffset(math.floor(math.clamp(startPos.X.Offset + d.X, -Root.Size.X.Offset + 80, screen.X / sc - 80)), math.floor(math.clamp(startPos.Y.Offset + d.Y, 0, screen.Y / sc - 40)))
+			posGoal = Vector2.new(math.clamp(startPos.X.Offset + d.X, -Root.Size.X.Offset + 80, screen.X / sc - 80), math.clamp(startPos.Y.Offset + d.Y, 0, screen.Y / sc - 40))
+			posNow = posNow or Vector2.new(Root.Position.X.Offset, Root.Position.Y.Offset)
 		elseif resizeStart then
 			local d = (m - resizeStart) / sc
-			Root.Size = UDim2.fromOffset(2 * math.floor(math.clamp(startSize.X.Offset + d.X, MinW, 1100) / 2), 2 * math.floor(math.clamp(startSize.Y.Offset + d.Y, MinH, 800) / 2))
+			sizeGoal = UDim2.fromOffset(2 * math.floor(math.clamp(startSize.X.Offset + d.X, MinW, 1100) / 2), 2 * math.floor(math.clamp(startSize.Y.Offset + d.Y, MinH, 800) / 2))
+		end
+		if posGoal then
+			posNow = posNow:Lerp(posGoal, 1 - math.exp(-dt * 24))
+			local done = (posGoal - posNow).Magnitude < .5
+			if done then posNow = posGoal end
+			Root.Position = UDim2.fromOffset(math.floor(posNow.X + .5), math.floor(posNow.Y + .5))
+			if done and not dragStart then posGoal, posNow = nil, nil end
+		end
+		-- El resize recalcula todo el layout: limitado a 30 Hz
+		if sizeGoal and (os.clock() - lastResize >= 1 / 30 or not resizeStart) then
+			lastResize = os.clock()
+			if Root.Size ~= sizeGoal then Root.Size = sizeGoal end
+			if not resizeStart then sizeGoal = nil end
 		end
 	end)
 	Vexx:Connect(UserInputService.InputEnded, function(i)
@@ -2536,8 +2636,8 @@ function Vexx:CreateWindow(cfg)
 		ui:AddToggle("VexxActiveList", {Icon = "list", Title = "Lista de activos", Description = "Muestra en pantalla las funciones encendidas", Default = false, Callback = function(v) Vexx:SetActiveList(v) end})
 
 		local it = tab:AddSection("Interfaz", {Icon = "layout"})
-		it:AddKeybind("VexxPanicKey", {Icon = "shield", Title = "Tecla de pánico", Description = "Apaga todo; repite para restaurar", Default = "End", Mode = "Press", LockMode = true, Callback = function() Vexx:Panic() end})
-		it:AddKeybind("VexxMenuKey", {Icon = "keyboard", Title = "Tecla del menú", Description = "Mostrar / ocultar", Default = Vexx.MenuKeyDefault, Mode = "Press", LockMode = true, Callback = function() Win:Toggle() end})
+		it:AddKeybind("VexxPanicKey", {Icon = "shield", Title = "Tecla de pánico", Description = "Apaga todo; repite para restaurar", Default = "End", Mode = "Press", LockMode = true, NoLeftClick = true, Callback = function() Vexx:Panic() end})
+		it:AddKeybind("VexxMenuKey", {Icon = "keyboard", Title = "Tecla del menú", Description = "Mostrar / ocultar", Default = Vexx.MenuKeyDefault, Mode = "Press", LockMode = true, NoLeftClick = true, Callback = function() Win:Toggle() end})
 
 		local cs = tab:AddSection("Configuraciones", {Icon = "folder"})
 		local nameInput = cs:AddInput("VexxCfgName", {Icon = "list", Title = "Nombre", Placeholder = "mi_config", NoSave = true})
@@ -2587,6 +2687,11 @@ function Vexx:CreateWindow(cfg)
 
 	return Win
 end
+
+-- Nombres compatibles con Fluent
+function Vexx:Destroy() self:Unload() end
+function Vexx:ToggleAcrylic(b) self:SetBlur(b) end
+function Vexx:ToggleTransparency(b) self:SetTransparency(b and .15 or 0) end
 
 function Vexx:Unload()
 	if self.Unloaded then return end
